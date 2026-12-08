@@ -123,3 +123,37 @@ export function keepInk(source: string, pages: readonly InkPage[]): string {
   const { strokes } = splitInk(source);
   return writeInk(source, [...strokes.filter((s) => !ids.has(s.id)), ...added]);
 }
+
+/** 線を結び付けられる段落。見出しも 1 段落として数える（見出しに引いた線も残せるように）。 */
+const BLOCK_SELECTOR = 'p, li, pre, blockquote, td, th, h1, h2, h3, h4, h5, h6';
+const HEADING = /^H[1-6]$/;
+
+/**
+ * 各ページの段落の箱を、線と同じ単位（ページの組み幅を 1、左上から）で集める。
+ * 見出しはページをまたいで引き継ぐ（章の途中から始まるページもあるため）。
+ */
+export function collectParagraphBoxes(fits: readonly HTMLElement[]): InkParagraphBox[][] {
+  let heading: string | undefined;
+  return fits.map((fit) => {
+    const page = fit.getBoundingClientRect();
+    const boxes: InkParagraphBox[] = [];
+    if (page.width <= 0) return boxes;
+    for (const el of Array.from(fit.querySelectorAll<HTMLElement>(BLOCK_SELECTOR))) {
+      // 段落を抱えた li などは、内側の段落のほうに結び付ける（同じ文字を二重に数えない）。
+      if (el.querySelector(BLOCK_SELECTOR)) continue;
+      if (HEADING.test(el.tagName)) heading = el.id || undefined;
+      const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+      if (text === '') continue;
+      const rect = el.getBoundingClientRect();
+      boxes.push({
+        ...(heading === undefined ? {} : { heading }),
+        text,
+        left: (rect.left - page.left) / page.width,
+        top: (rect.top - page.top) / page.width,
+        width: rect.width / page.width,
+        height: rect.height / page.width,
+      });
+    }
+    return boxes;
+  });
+}

@@ -20,6 +20,7 @@
   import { bookMode } from '$lib/preview/bookModeState.svelte';
   import { attachBookReader, type BookReader } from '$lib/preview/bookReader';
   import type { BookInkOptions } from '$lib/preview/bookInk';
+  import { keepInk } from '$lib/preview/inkKeep';
   import {
     frameWidth,
     nextViewport,
@@ -366,6 +367,14 @@
         pen: t('page.inkPen'),
         highlighter: t('page.inkHighlighter'),
         eraser: t('page.inkEraser'),
+        keep: t('page.inkKeep'),
+      },
+      // 残すを押したら、ページの線を段落に結び付けて本文の末尾へ書き足す（.md だけで持ち運べるように）。
+      keep: (pages) => {
+        const next = keepInk(workspace.source, pages);
+        if (next === workspace.source) return;
+        workspace.setSource(next);
+        debouncedSource = next;
       },
       // 部屋を選んでいれば、書いている線を同じ部屋・文書の相手へ流し、相手の線を重ねる。
       share: presence

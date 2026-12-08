@@ -4,6 +4,7 @@ import { attachBookInk, INK_SAVE_DELAY_MS, type BookInk, type InkStore } from '.
 import { SHEET_BASE_WIDTH } from './bookSheets';
 import { parseInk, type InkStroke } from './inkModel';
 import type { PeerStroke } from '../presence/inkShare';
+import type { InkPage } from './inkKeep';
 
 const LABELS = { pen: 'Pen', highlighter: 'Highlighter', eraser: 'Eraser' };
 
@@ -224,5 +225,35 @@ describe('attachBookInk の共有', () => {
     ink = null;
     setPeers({ 'p.2': [{ who: 'other', stroke: theirs }] });
     expect(svg.querySelectorAll('path')).toHaveLength(0);
+  });
+});
+
+describe('attachBookInk の残す', () => {
+  it('残す先が無ければ残すボタンを出さない', async () => {
+    ink = attachBookInk(document, fits, ['p.1', 'p.2'], { store: memoryStore(), labels: LABELS });
+    await vi.runAllTimersAsync();
+    expect(document.querySelector('.mdb-ink-keep')).toBeNull();
+  });
+
+  it('残すを押すと、ページごとの線と段落の箱を渡す', async () => {
+    fits[0]!.innerHTML = '<p>一つ目</p>';
+    const p = fits[0]!.querySelector('p')!;
+    p.getBoundingClientRect = () =>
+      ({ left: 100, top: 50, width: 320, height: 32, right: 420, bottom: 82 }) as DOMRect;
+    const kept: InkPage[][] = [];
+    ink = attachBookInk(document, fits, ['p.1', 'p.2'], {
+      store: memoryStore(),
+      labels: { ...LABELS, keep: 'Keep' },
+      keep: (pages) => kept.push(pages),
+    });
+    await vi.runAllTimersAsync();
+    button('Pen').click();
+    draw(fits[0]!, [[132, 66], [164, 66]]);
+    button('Keep').click();
+    expect(kept).toHaveLength(1);
+    const [first, second] = kept[0]!;
+    expect(first!.strokes).toHaveLength(1);
+    expect(first!.boxes).toEqual([{ text: '一つ目', left: 0, top: 0, width: 1, height: 0.1 }]);
+    expect(second!.strokes).toEqual([]);
   });
 });

@@ -12,6 +12,7 @@
  */
 import type { InkSender, PeerStroke } from '../presence/inkShare';
 import { SHEET_BASE_WIDTH } from './bookSheets';
+import { collectParagraphBoxes, type InkPage } from './inkKeep';
 import {
   addPoint,
   emptyInk,
@@ -34,6 +35,8 @@ export interface InkLabels {
   pen: string;
   highlighter: string;
   eraser: string;
+  /** 本文へ残すボタン。keep を渡したときだけ使う。 */
+  keep?: string;
 }
 
 export interface InkShare {
@@ -48,6 +51,8 @@ export interface BookInkOptions {
   store: InkStore;
   labels: InkLabels;
   share?: InkShare;
+  /** 残すを押したとき、ページごとの線と段落の箱を受け取る。無ければボタンを出さない。 */
+  keep?: (pages: InkPage[]) => void;
 }
 
 export interface BookInk {
@@ -76,13 +81,14 @@ const ERASER_RADIUS = 0.015;
 type Tool = InkTool | 'eraser';
 
 /** 道具の絵（24 四方の線画）。文字にしないのは、4 言語のどれでも幅が変わらないようにするため。 */
-const ICONS: Record<Tool, string> = {
+const ICONS: Record<Tool | 'keep', string> = {
   pen: 'M4 20l4-1 11-11-3-3L5 16l-1 4zM14 7l3 3',
   highlighter: 'M5 21h8M9 17l-3-3 9-9 3 3-9 9zM6 14l-2 3h5',
   eraser: 'M8 20h12M5 15l9-9 5 5-7 7H9l-4-3zM10 10l5 5',
+  keep: 'M6 4h9l3 3v13H6zM9 4v5h6V4M9 14h6M9 17h4',
 };
 
-function icon(doc: Document, tool: Tool): SVGSVGElement {
+function icon(doc: Document, tool: Tool | 'keep'): SVGSVGElement {
   const svg = doc.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
@@ -340,6 +346,22 @@ export function attachBookInk(
       syncBar();
     });
     colorButtons.push(button);
+    bar.appendChild(button);
+  }
+  const keep = options.keep;
+  if (keep) {
+    const label = options.labels.keep ?? '';
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'mdb-ink-tool mdb-ink-keep';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.appendChild(icon(doc, 'keep'));
+    button.addEventListener('click', () => {
+      if (!ready) return;
+      const boxes = collectParagraphBoxes(fits);
+      keep(keys.map((key, index) => ({ strokes: data.sheets[key] ?? [], boxes: boxes[index]! })));
+    });
     bar.appendChild(button);
   }
   root.appendChild(bar);
