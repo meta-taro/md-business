@@ -20,7 +20,6 @@
   import { bookMode } from '$lib/preview/bookModeState.svelte';
   import { attachBookReader, type BookReader } from '$lib/preview/bookReader';
   import type { BookInkOptions } from '$lib/preview/bookInk';
-  import { keepInk } from '$lib/preview/inkKeep';
   import {
     frameWidth,
     nextViewport,
@@ -370,7 +369,9 @@
         keep: t('page.inkKeep'),
       },
       // 残すを押したら、ページの線を段落に結び付けて本文の末尾へ書き足す（.md だけで持ち運べるように）。
-      keep: (pages) => {
+      // 書き出しは core を使うので、起動時に載せず押したときに読み込む。
+      keep: async (pages) => {
+        const { keepInk } = await import('$lib/preview/inkKeep');
         const next = keepInk(workspace.source, pages);
         if (next === workspace.source) return;
         workspace.setSource(next);

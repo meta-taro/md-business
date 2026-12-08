@@ -12,7 +12,7 @@
  */
 import type { InkSender, PeerStroke } from '../presence/inkShare';
 import { SHEET_BASE_WIDTH } from './bookSheets';
-import { collectParagraphBoxes, type InkPage } from './inkKeep';
+import { collectParagraphBoxes, type InkPage } from './inkBoxes';
 import {
   addPoint,
   emptyInk,
