@@ -366,6 +366,16 @@
         pen: t('page.inkPen'),
         highlighter: t('page.inkHighlighter'),
         eraser: t('page.inkEraser'),
+        keep: t('page.inkKeep'),
+      },
+      // 残すを押したら、ページの線を段落に結び付けて本文の末尾へ書き足す（.md だけで持ち運べるように）。
+      // 書き出しは core を使うので、起動時に載せず押したときに読み込む。
+      keep: async (pages) => {
+        const { keepInk } = await import('$lib/preview/inkKeep');
+        const next = keepInk(workspace.source, pages);
+        if (next === workspace.source) return;
+        workspace.setSource(next);
+        debouncedSource = next;
       },
       // 部屋を選んでいれば、書いている線を同じ部屋・文書の相手へ流し、相手の線を重ねる。
       share: presence

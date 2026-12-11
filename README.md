@@ -240,6 +240,8 @@ The desktop app (Tauri 2 + SvelteKit) opens every business-document type above i
 
 - **Find**: type in the file-list filter to search titles and bodies across the folder's Markdown and test sheets, or switch the list to a thumbnail grid.
 - **Read**: zoom the preview (50–300%, Ctrl/Cmd + `+` / `-` / `0` or Ctrl + wheel); printing and PDF always come out at 100%.
+- **Read like a book**: the 📖 button in the preview header lays the document out as pages (two facing pages on a wide window); turn them with ‹ ›, the ← → keys, a click or a swipe.
+- **Write on the pages**: pen, highlighter and eraser. Marks are seen live by the people sharing the same room, and **Keep in document** writes them to the end of the `.md` as an HTML comment, tied to the paragraphs they were drawn on, so they survive a different page size.
 - **Draw**: ```zumen``` blocks become architecture diagrams, ```chart``` blocks draw bar / line / pie charts from a neighbouring TSV file, and ```data``` blocks quote a TSV file as a table. The VS Code extension draws the same blocks; the Chrome extension draws zumen only, because it cannot read neighbouring files.
 - **Stay current**: the app checks for a newer release on launch and installs it when you agree. Windows (x64 / ARM64) and macOS builds are published.
 

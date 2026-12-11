@@ -473,6 +473,7 @@ export interface Messages {
   'page.inkPen': string;
   'page.inkHighlighter': string;
   'page.inkEraser': string;
+  'page.inkKeep': string;
   'page.previewScrollTitle': string;
   'page.previewBookBtn': string;
   'page.previewScrollBtn': string;
@@ -1208,6 +1209,7 @@ const en: Messages = {
   'page.inkPen': 'Pen',
   'page.inkHighlighter': 'Highlighter',
   'page.inkEraser': 'Eraser',
+  'page.inkKeep': 'Keep in document',
   'page.previewScrollTitle': 'Back to the scrolling view',
   'page.previewBookBtn': '📖 Book',
   'page.previewScrollBtn': '↕ Scroll',
@@ -1938,6 +1940,7 @@ const ja: Messages = {
   'page.inkPen': 'ペン',
   'page.inkHighlighter': '蛍光ペン',
   'page.inkEraser': '消しゴム',
+  'page.inkKeep': '本文へ残す',
   'page.previewScrollTitle': '縦に流れる表示へ戻す',
   'page.previewBookBtn': '📖 本',
   'page.previewScrollBtn': '↕ 縦',
@@ -2657,6 +2660,7 @@ const zh: Messages = {
   'page.inkPen': '笔',
   'page.inkHighlighter': '荧光笔',
   'page.inkEraser': '橡皮擦',
+  'page.inkKeep': '保存到文档',
   'page.previewScrollTitle': '回到纵向滚动显示',
   'page.previewBookBtn': '📖 书本',
   'page.previewScrollBtn': '↕ 滚动',
@@ -3379,6 +3383,7 @@ const ko: Messages = {
   'page.inkPen': '펜',
   'page.inkHighlighter': '형광펜',
   'page.inkEraser': '지우개',
+  'page.inkKeep': '문서에 남기기',
   'page.previewScrollTitle': '세로 스크롤 보기로 돌아가기',
   'page.previewBookBtn': '📖 책',
   'page.previewScrollBtn': '↕ 스크롤',
