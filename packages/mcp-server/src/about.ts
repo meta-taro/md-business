@@ -118,6 +118,7 @@ const USE_CASES: readonly UseCase[] = [
       'aggregate',
       'build_timeline',
       'read_har',
+      'read_pcap',
       'read_data',
       'data_to_table',
       'save_evidence',

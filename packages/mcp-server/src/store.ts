@@ -65,6 +65,13 @@ export interface DocumentStore extends LineSource {
    * インメモリのように置き場を持たない実装があるので任意にしてある。
    */
   getRoot?(): string;
+  /**
+   * 相対パスを、外部の道具へ渡せる実パスへ解決する（ワークスペースの外なら例外）。
+   *
+   * PCAP のように中身を自前で読まず別の実行ファイルへ渡すものは、文字列ではなく
+   * ファイルの在り処が要る。実体を持たない store は渡す先が無いので任意にしてある。
+   */
+  resolvePath?(relativePath: string): Promise<string>;
 }
 
 /**
