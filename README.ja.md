@@ -249,7 +249,7 @@ md-business が目指すのは、**業務文書を AI agent が運用できる�
 - つなぎ方は `MCP` タブから。**開いているフォルダへ設定を置く**で `.mcp.json` が書かれ、**接続設定を写す**でそのまま使える `mcpServers` の設定がクリップボードに入ります。接続情報は再起動しても変わりません。
 - `about_md_business` は「ここで何ができるか」に、やりたいこと別の呼ぶ順で答えます。
 - 文書: `list_schemas` / `get_schema` / `read_document` / `validate_document` / `create_document` / `update_document` / `search_documents`。検証シートは `read_tsv` / `append_tsv_row` / `update_tsv_row` で行単位に触るので、触っていない行は差分に出ません。`check_tsv` は行を読まずに壊れていないかだけを見ます。
-- 外から届いた JSON / XML（請求書の交換形式・口座明細・会計サービスの書き出し）は読むだけです。`read_data` で木として読み、`data_to_table` で繰り返し部分を表として引用します。`read_har` は通信の記録を読みます。
+- 外から届いた JSON / XML（請求書の交換形式・口座明細・会計サービスの書き出し）は読むだけです。`read_data` で木として読み、`data_to_table` で繰り返し部分を表として引用します。`read_har` は通信の記録を読みます。`read_pcap` はパケットの記録（`.pcap` / `.pcapng`）を、利用者の環境にある tshark で件数・プロトコル別・会話別の概況にして読みます（中身は返さず、HTTPS の本文は読めません）。
 - ログは全文を読みません。`search_lines` / `read_lines` で当たりの周辺だけ、`filter_records` / `aggregate` で JSONL / TSV のレコードを絞って数え、`build_timeline` で複数のファイルを時刻順に混ぜます。戻り値はトークン・Cookie・メールアドレスが伏せ字になります。`save_evidence` は抜粋を調査報告書から指せるファイルとして残します。
 - サイトとして宣言したフォルダ（`md-business.yml`）では、`declare_web_mode` / `web_mode_status` / `list_site_files` / `read_site_file` / `write_site_file` でサイトの部品を直し、出来上がりはアプリにそのまま映ります。
 - `open_in_app` は AI が書いた文書を画面に出し、`list_open_documents` / `close_document` で開いているタブを見て片付けます。`export_pdf` は印刷ダイアログまで出します（保存先は人が選びます）。`capture_window` はアプリの窓だけを撮ります。
