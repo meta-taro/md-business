@@ -188,6 +188,11 @@
     <strong>‹ ›</strong>、<kbd>←</kbd> <kbd>→</kbd> キー、クリック、横スワイプでめくれます。
   </p>
   <p>
+    紙の原本を写した文書なら、本文の区切りたい所に <code>&lt;div class="page"&gt;p.19&lt;/div&gt;</code> を 1 行で書きます。
+    区切りから区切りまでを 1 ページとし、はみ出す分は次へ流さずに縮めて収めるので、原本と同じページで突き合わせられます。
+    下のページ表示を押すと番号を打って開けます（<code>p.19</code> でも <code>19</code> でも開けます）。
+  </p>
+  <p>
     ページの上の道具バーに<strong>ペン</strong>・<strong>蛍光ペン</strong>・<strong>消しゴム</strong>があります。
     線はページごとにフォルダの <code>.md-business/ink/</code> へ保存され、同じ部屋を共有している相手には描いたそばから見えます。
     <strong>本文へ残す</strong>を押すと、線を <code>.md</code> そのものへ書き出します。末尾に HTML コメントとして足され、
@@ -201,6 +206,7 @@
     <li><strong><code>```zumen</code></strong> — 何があって何と繋がるかを書くと、構成図になります。</li>
     <li><strong><code>```chart</code></strong> — 文書の隣に置いた TSV から、棒・折れ線・円のグラフを描きます。</li>
     <li><strong><code>```data</code></strong> — 文書の隣に置いた TSV を、表として引用します。</li>
+    <li><strong><code>```abc</code></strong> — ABC 記法（<code>T:</code> が曲名、<code>K:</code> が調）で書いた楽譜を五線譜に描きます。デスクトップアプリだけが描きます。</li>
   </ul>
   <p>
     数字は TSV に置いたままなので、TSV を直せば文書の中の表とグラフも追いつきます。描けなかったときは黙って消さず、
