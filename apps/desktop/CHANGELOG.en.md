@@ -2,6 +2,8 @@
 
 Changes to this app. Versions follow [Semantic Versioning](https://semver.org/).
 
+A PATCH release contains fixes only, a MINOR release ships when its theme, decided in advance, is complete, and 1.0.0 ships once every [1.0 condition](https://meta-taro.github.io/md-business/roadmap/#one-point-zero) is met. From 0.43.0 on, each version starts with a one-line theme. Trial builds (`-rc.N`) are not listed here.
+
 Japanese is the source of truth for this file; see [CHANGELOG.md](./CHANGELOG.md).
 
 ## 0.42.0
