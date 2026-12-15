@@ -187,14 +187,19 @@ Company names, registration numbers, bank accounts and employee codes are all in
 
 ## Screenshots
 
-Screenshots will be added under [`docs/screenshots/`](./docs/screenshots/). See [`docs/screenshots/README.md`](./docs/screenshots/README.md) for capture specs (1280 × 800 px / PNG) and the list of planned shots:
+Desktop app, opened on the dummy-data folder in [`scripts/demo-workspace`](./scripts/demo-workspace). Capture specs are in [`docs/screenshots/README.md`](./docs/screenshots/README.md).
 
-- Chrome extension viewer rendering a qualified invoice
-- Chrome extension A4 PDF preview
-- Google Workspace Add-on test-spec sheet view
-- Google Workspace Add-on "GitHub push" sidebar action
+![Live split view](./docs/screenshots/desktop-editor.png)
 
-For now, see the published Chrome Web Store listing for the viewer screenshots: <https://chromewebstore.google.com/detail/lmdplkkfmgapnhombimeohjliinifgjh>.
+![Architecture diagram drawn from the text](./docs/screenshots/desktop-zumen.png)
+
+![Test sheet as a grid](./docs/screenshots/desktop-test-spec-grid.png)
+
+![What the AI client did, logged](./docs/screenshots/desktop-mcp.png)
+
+![A4 PDF export](./docs/screenshots/desktop-pdf.png)
+
+![Qualified invoice](./docs/screenshots/desktop-invoice.png)
 
 ## Forking & customization
 

@@ -29,6 +29,7 @@
     "oss-guard:strict": "node scripts/oss-guard/check-tree.mjs --strict",
     "test:oss-guard": "node --test \"scripts/oss-guard/*.test.mjs\"",
     "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
+    "release:check": "node scripts/release-check.mjs",
     "prepare": "husky",
     "changeset": "changeset",
     "version": "changeset version",
