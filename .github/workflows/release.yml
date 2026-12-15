@@ -114,4 +114,6 @@ jobs:
           releaseName: "md-business ${{ github.ref_name }}"
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
-          prerelease: false
+          # v0.43.0-rc.1 のように後ろに付いたタグは試しの版として出す。prerelease の Release は
+          # releases/latest に入らないので、自動更新（latest.json）では配られない。
+          prerelease: ${{ contains(github.ref_name, '-') }}

@@ -2,6 +2,8 @@
 
 このアプリの変更履歴。バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+直しだけの版は PATCH、先に決めた主題が出来上がった版は MINOR、[1.0 の条件](https://meta-taro.github.io/md-business/roadmap/#one-point-zero) がすべて満たされた版を 1.0.0 とします。0.43.0 からは、版ごとの最初の行にその版の主題を 1 行で書きます。試しの版（`-rc.N`）はここに載せません。
+
 英語版は [CHANGELOG.en.md](./CHANGELOG.en.md)。版を足すときは両方に足す（片方だけだとテストで落ちる）。
 
 ## 0.42.0
