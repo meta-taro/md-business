@@ -180,14 +180,19 @@ DB 設計書（RDB は `db-spec/v1`、NoSQL は `nosql-db-spec/v1`）はスキ�
 
 ## スクリーンショット
 
-スクリーンショットは [`docs/screenshots/`](./docs/screenshots/) 配下に順次配置します。撮影規格（1280 × 800 px / PNG）と必要画像の一覧は [`docs/screenshots/README.md`](./docs/screenshots/README.md) を参照してください。配置予定:
+デスクトップアプリで、ダミーデータのフォルダ [`scripts/demo-workspace`](./scripts/demo-workspace) を開いて撮ったもの。撮影規格は [`docs/screenshots/README.md`](./docs/screenshots/README.md)。
 
-- Chrome 拡張で適格請求書を表示している様子
-- Chrome 拡張の A4 PDF 出力プレビュー
-- Google Workspace Add-on で検証シートを Sheets 表示
-- Google Workspace Add-on の「GitHub に push」サイドバー操作
+![左で書くと右が追いかける](./docs/screenshots/desktop-editor.png)
 
-現時点では Chrome Web Store の公開ページからビューワー画像を確認できます: <https://chromewebstore.google.com/detail/lmdplkkfmgapnhombimeohjliinifgjh>
+![本文から出る構成図](./docs/screenshots/desktop-zumen.png)
+
+![検証シートを表で開く](./docs/screenshots/desktop-test-spec-grid.png)
+
+![AI が実行した操作の履歴](./docs/screenshots/desktop-mcp.png)
+
+![A4 で出す](./docs/screenshots/desktop-pdf.png)
+
+![適格請求書](./docs/screenshots/desktop-invoice.png)
 
 ## Fork & カスタマイズ
 
