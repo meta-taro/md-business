@@ -47,7 +47,8 @@
     "abcjs": "^6.7.3",
     "codemirror": "^6.0.2",
     "dompurify": "^3.4.13",
-    "mermaid": "^11.16.1"
+    "mermaid": "^11.16.1",
+    "yjs": "13.6.33"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.6",
