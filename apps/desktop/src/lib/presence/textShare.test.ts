@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import {
+  answerSync,
   createTextAssembler,
   decodeTextPayload,
   MAX_TEXT_PAYLOAD_BYTES,
+  requestSync,
+  seedText,
   splitTextUpdate,
 } from './textShare';
 
@@ -126,5 +129,44 @@ describe('2 人が同時に書く', () => {
 
     expect(a.text.toString()).toBe('いち\n2 行目\n直した 3 行目\n');
     expect(b.text.toString()).toBe(a.text.toString());
+  });
+});
+
+describe('後から開いた人が追いつく', () => {
+  it('同じ本文から始めた 2 人は、本文を 2 重にしない', () => {
+    const a = writer('a');
+    const b = writer('b');
+    seedText(a.doc, '# 見積書\n');
+    seedText(b.doc, '# 見積書\n');
+    a.receive(b.sent.splice(0));
+    b.receive(a.sent.splice(0));
+    expect(a.text.toString()).toBe('# 見積書\n');
+    expect(b.text.toString()).toBe('# 見積書\n');
+  });
+
+  it('追いつきの頼みに、相手に足りない分だけを返す', () => {
+    const a = writer('a');
+    seedText(a.doc, '1 行目\n');
+    a.text.insert(a.text.length, '開いてから書いた 2 行目\n');
+    a.sent.splice(0);
+
+    const b = writer('b');
+    seedText(b.doc, '1 行目\n');
+    b.sent.splice(0);
+    const request = requestSync(b.doc);
+    expect(escapedLength(request)).toBeLessThanOrEqual(MAX_TEXT_PAYLOAD_BYTES);
+
+    const reply = answerSync(a.doc, request, 'a-sync');
+    expect(reply.length).toBeGreaterThan(0);
+    b.receive(reply);
+    expect(b.text.toString()).toBe('1 行目\n開いてから書いた 2 行目\n');
+  });
+
+  it('形の合わない頼みには何も返さない', () => {
+    const a = writer('a');
+    seedText(a.doc, 'x');
+    expect(answerSync(a.doc, 'not json', 'a1')).toEqual([]);
+    expect(answerSync(a.doc, '{"t":"s","sv":"%%"}', 'a1')).toEqual([]);
+    expect(answerSync(a.doc, '{"t":"u","id":"x","i":0,"n":1,"d":"AA=="}', 'a1')).toEqual([]);
   });
 });

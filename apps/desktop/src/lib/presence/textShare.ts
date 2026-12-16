@@ -6,6 +6,11 @@
  * 受け手は同じ id の荷が全部揃ったときだけ当てる。1 つでも欠けた更新は当てない（半端に当てると壊れる）。
  */
 
+import * as Y from 'yjs';
+
+/** 文書の本文を持つ Yjs の欄の名前。 */
+export const TEXT_KEY = 'body';
+
 /** 机が運ぶ荷の上限（バイト）。行全体の 1 KB から、外箱の欄の分を引いた値。 */
 export const MAX_TEXT_PAYLOAD_BYTES = 900;
 /** 1 つの更新を割ってよい数の上限。これを超える更新は受け取らない（相手が大きな貼り付けをしても膨らまない）。 */
@@ -117,4 +122,59 @@ export function createTextAssembler(): TextAssembler {
       return fromBase64(entry.parts.join(''));
     },
   };
+}
+
+/**
+ * ファイルから読んだ本文を、文書の最初の状態として入れる。
+ * 2 人が同じファイルを開くと、どちらも同じ本文から始める。それぞれが自分の名前で入れると、
+ * 揃えたときに同じ本文が 2 つ並ぶ。そこで書き手の番号を本文から決め、同じ本文なら同じ書き換えになるようにする。
+ * Yjs は番号と順番が同じ書き換えを 1 つとして扱うので、本文は 1 つのまま残る。
+ */
+export function seedText(doc: Y.Doc, text: string): void {
+  const seed = new Y.Doc();
+  seed.clientID = seedClientId(text);
+  seed.getText(TEXT_KEY).insert(0, text);
+  Y.applyUpdate(doc, Y.encodeStateAsUpdate(seed));
+  seed.destroy();
+}
+
+/** 本文から書き手の番号を決める（FNV-1a）。0 は避ける。 */
+function seedClientId(text: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash === 0 ? 1 : hash;
+}
+
+/**
+ * 後から開いた人が、手元にある分を伝えて足りない分を頼む荷。
+ * 手元にある分（state vector）が荷に収まらなければ空で送り、全部を返してもらう。
+ */
+export function requestSync(doc: Y.Doc, limit = MAX_TEXT_PAYLOAD_BYTES): string {
+  const full = JSON.stringify({ t: 's', sv: toBase64(Y.encodeStateVector(doc)) });
+  return escapedLength(full) <= limit ? full : JSON.stringify({ t: 's', sv: '' });
+}
+
+/** 追いつきの頼みに、相手に足りない分を荷に割って返す。頼みの形が合わなければ何も返さない。 */
+export function answerSync(doc: Y.Doc, payload: string, id: string, limit = MAX_TEXT_PAYLOAD_BYTES): string[] {
+  let value: unknown;
+  try {
+    value = JSON.parse(payload);
+  } catch {
+    return [];
+  }
+  if (typeof value !== 'object' || value === null) return [];
+  const { t, sv } = value as Record<string, unknown>;
+  if (t !== 's' || typeof sv !== 'string') return [];
+  const vector = fromBase64(sv);
+  if (!vector) return [];
+  let diff: Uint8Array;
+  try {
+    diff = vector.length === 0 ? Y.encodeStateAsUpdate(doc) : Y.encodeStateAsUpdate(doc, vector);
+  } catch {
+    return [];
+  }
+  return splitTextUpdate(diff, id, limit);
 }
