@@ -70,6 +70,7 @@
   import { markdownPlace, repoRelativePath, tsvPlace, type GridCell } from '$lib/presence/pageBinding';
   import { lineMarks } from '$lib/presence/lineMarks';
   import { cellMarks } from '$lib/presence/cellMarks';
+  import type * as Y from 'yjs';
   import TsvGrid from '$lib/tsv/TsvGrid.svelte';
   import DataTreeView from '$lib/data/DataTreeView.svelte';
   import ImageView from '$lib/image/ImageView.svelte';
@@ -767,13 +768,32 @@
     };
   });
   $effect(() => presence?.onChange(() => peerTick++));
-  $effect(() => {
+  const presenceDoc = $derived.by(() => {
     const path = workspace.activePath;
-    presence?.open(path ? documentName(remotes, repoRelativePath(git.status.prefix, path)) : null);
+    return path ? documentName(remotes, repoRelativePath(git.status.prefix, path)) : null;
+  });
+  $effect(() => {
+    presence?.open(presenceDoc);
   });
   const peers = $derived.by(() => {
     void peerTick;
     return presence?.peers(git.branch ?? '') ?? [];
+  });
+  // 本文の同時編集: 部屋を選んでいて、Markdown を書ける状態のときだけ写しを分け合う。
+  // 文書・部屋・出入口が替わると写しは手放されて onChange が来るので、そこで分け合い直す。
+  let coEditText = $state.raw<Y.Text | null>(null);
+  $effect(() => {
+    void peerTick;
+    const path = workspace.activePath;
+    const writable = path !== null && /\.md$/i.test(path) && dataDoc === null && !sitePart;
+    if (!presence || !writable || presence.room() === null) {
+      coEditText = null;
+      return;
+    }
+    // 先に今の文書へ切り替えておく。開いた文書の effect より先に走ると、前の文書の写しを
+    // 返されてエディタの本文がそれで上書きされる。
+    presence.open(presenceDoc);
+    coEditText = untrack(() => presence.shareText(workspace.source));
   });
   const editorPeerMarks = $derived(lineMarks(peers, source.split('\n').length));
   const gridPeerMarks = $derived(
@@ -1600,6 +1620,7 @@
         caret={editorCaret}
         onCursor={(line) => presence?.moveTo(markdownPlace(git.branch, line))}
         peerMarks={editorPeerMarks}
+        coEdit={coEditText}
       />
     {/await}
     <SearchBar pane="editor" />
