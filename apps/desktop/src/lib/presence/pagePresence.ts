@@ -8,6 +8,9 @@
  *
  * 書き込みも同じ部屋・文書の相手とだけ送り合う。部屋か文書を替えたら、前の所へ「消した」を送り、
  * 届いていた相手の線を捨てる（相手の線は会議中だけのもので、保存しない）。
+ *
+ * Markdown の本文も、同じ部屋・文書の相手とだけ写しを分け合う。荷は書き込みと同じ通り道を通り、
+ * 種類で振り分ける。部屋か文書か出入口を替えたら写しを手放す（画面は開き直して分け合い直す）。
  */
 
 import type { DeskRoom, PresenceGateway } from './gateway';
@@ -23,6 +26,8 @@ import {
 import type { VisiblePeer } from './peers';
 import type { Place } from './place';
 import { createPresenceSession, type PresenceSession } from './session';
+import { createTextSession, type TextSession } from './textSession';
+import type * as Y from 'yjs';
 
 /** 出入口の移り変わりを渡し続ける口（connectDesk の形）。戻り値でやめる。 */
 export type PresenceConnect = (onGateway: (gateway: PresenceGateway | null) => void) => Promise<() => void>;
@@ -52,6 +57,13 @@ export interface PagePresence {
   peerStrokes(sheet: string): PeerStroke[];
   /** 相手の線が変わったら知らせる。 */
   onInk(listener: () => void): () => void;
+  /**
+   * 開いている本文を、同じ部屋・文書の相手と分け合い始める。写しを返す。
+   * 部屋・文書・出入口が決まっていないときは null。既に分け合っていれば今の写しを返す。
+   */
+  shareText(initial: string): Y.Text | null;
+  /** 分け合っている写し。部屋・文書・出入口を替えると null に戻る（onChange で知らせる）。 */
+  sharedText(): Y.Text | null;
   onChange(listener: () => void): () => void;
   dispose(): void;
 }
@@ -77,6 +89,8 @@ export function createPagePresence(
   // 今の部屋・文書へ送る口。送った荷があるかを覚えておき、替えるときだけ「消した」を送る。
   let inkSender: PacedInkSender | null = null;
   let inkSent = false;
+  // 今の部屋・文書で分け合っている本文の写し。
+  let textSession: TextSession | null = null;
 
   const notify = () => {
     for (const listener of listeners) listener();
@@ -113,6 +127,22 @@ export function createPagePresence(
     peerInk.reset();
   }
 
+  function shareText(initial: string): Y.Text | null {
+    if (textSession !== null) return textSession.text;
+    const target = gateway;
+    if (target === null || room === null || document === null) return null;
+    const [r, d] = [room, document];
+    const limit = inkBudget(d, r);
+    if (limit === null) return null;
+    textSession = createTextSession(initial, (payload) => target.sendInk(d, payload, r), { limit });
+    return textSession.text;
+  }
+
+  function stopText(): void {
+    textSession?.dispose();
+    textSession = null;
+  }
+
   const ink: InkSender = {
     update: (id, sheet, stroke) => inkTo()?.update(id, sheet, stroke),
     remove: (id) => inkTo()?.remove(id),
@@ -128,6 +158,7 @@ export function createPagePresence(
     }
     leave();
     resetInk();
+    stopText();
     stopSession?.();
     session?.dispose();
     session = null;
@@ -150,7 +181,11 @@ export function createPagePresence(
     inkSender = null;
     inkSent = false;
     peerInk.reset();
+    // 写しの送り先は前の出入口に結び付いている。手放して、画面から分け合い直してもらう。
+    const hadText = textSession !== null;
+    stopText();
     gateway = next;
+    if (hadText) notify();
     session?.setGateway(next);
     if (next === null) return;
     const stopRooms = next.onRooms((list) => {
@@ -163,7 +198,9 @@ export function createPagePresence(
       notify();
     });
     const stopInk = next.subscribeInk((update) => {
-      if (update.room === room && update.document === document) peerInk.apply(update.who, update.payload);
+      if (update.room !== room || update.document !== document) return;
+      if (textSession !== null && isTextPayload(update.payload)) textSession.receive(update.payload);
+      else peerInk.apply(update.who, update.payload);
     });
     // 相手が文書を閉じたら、その相手の線はもう指す先が無い。
     const stopClosed = next.subscribe((update) => {
@@ -189,6 +226,7 @@ export function createPagePresence(
       if (next === document) return;
       leave();
       resetInk();
+      stopText();
       document = next;
       place = null;
       notify();
@@ -212,6 +250,8 @@ export function createPagePresence(
     ink,
     peerStrokes: (sheet) => peerInk.strokes(sheet),
     onInk: (listener) => peerInk.onChange(listener),
+    shareText,
+    sharedText: () => textSession?.text ?? null,
     onChange(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -220,6 +260,7 @@ export function createPagePresence(
       disposed = true;
       leave();
       resetInk();
+      stopText();
       stopSession?.();
       session?.dispose();
       session = null;
@@ -228,4 +269,16 @@ export function createPagePresence(
       stopConnect?.();
     },
   };
+}
+
+/** 本文の写しの荷か（書き換えの欠片 t:'u' か、追いつきの頼み t:'s'）。それ以外は書き込みの荷として扱う。 */
+function isTextPayload(payload: string): boolean {
+  try {
+    const value: unknown = JSON.parse(payload);
+    if (typeof value !== 'object' || value === null) return false;
+    const t = (value as Record<string, unknown>)['t'];
+    return t === 'u' || t === 's';
+  } catch {
+    return false;
+  }
 }

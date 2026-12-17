@@ -257,4 +257,78 @@ describe('createPagePresence', () => {
     await Promise.resolve();
     expect(stop).toHaveBeenCalledTimes(1);
   });
+
+  describe('Markdown の同時編集', () => {
+    /** 同じ机に、もう 1 人分の画面を足す。 */
+    async function second(name: string) {
+      let give: (gateway: PresenceGateway | null) => void = () => {};
+      const presence = createPagePresence((listener) => {
+        give = listener;
+        return Promise.resolve(() => {});
+      });
+      await Promise.resolve();
+      give(hub.join(name));
+      return presence;
+    }
+
+    it('同じ部屋・文書で写しを共有した 2 人の書き換えが揃う', async () => {
+      const me = await start();
+      const them = await second('them');
+      for (const p of [me, them]) {
+        p.open(A);
+        p.setRoom(R1);
+      }
+      const mine = me.shareText('1 行目\n');
+      const theirs = them.shareText('1 行目\n');
+      expect(mine).not.toBeNull();
+      expect(theirs).not.toBeNull();
+
+      mine!.insert(mine!.length, '2 行目\n');
+      expect(theirs!.toString()).toBe('1 行目\n2 行目\n');
+      theirs!.insert(0, '先頭\n');
+      expect(mine!.toString()).toBe('先頭\n1 行目\n2 行目\n');
+      me.dispose();
+      them.dispose();
+    });
+
+    it('部屋を選んでいないと共有しない', async () => {
+      const me = await start();
+      me.open(A);
+      expect(me.shareText('x')).toBeNull();
+      expect(me.sharedText()).toBeNull();
+      me.dispose();
+    });
+
+    it('文書か部屋を替えたら共有をやめ、知らせる', async () => {
+      const me = await start();
+      me.open(A);
+      me.setRoom(R1);
+      expect(me.shareText('x')).not.toBeNull();
+      const changed = vi.fn();
+      me.onChange(changed);
+      me.open(B);
+      expect(me.sharedText()).toBeNull();
+      expect(changed).toHaveBeenCalled();
+
+      expect(me.shareText('y')).not.toBeNull();
+      me.setRoom(R2);
+      expect(me.sharedText()).toBeNull();
+      me.dispose();
+    });
+
+    it('別の文書の写しの荷は当てない', async () => {
+      const me = await start();
+      const them = await second('them');
+      me.open(A);
+      me.setRoom(R1);
+      them.open(B);
+      them.setRoom(R1);
+      const mine = me.shareText('x')!;
+      const theirs = them.shareText('x')!;
+      theirs.insert(0, 'B の書き換え');
+      expect(mine.toString()).toBe('x');
+      me.dispose();
+      them.dispose();
+    });
+  });
 });
