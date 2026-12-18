@@ -109,7 +109,7 @@ describe('schema validation — error cases', () => {
     }
   });
 
-  it('rejects a tax rate that is not 0 / 8 / 10', () => {
+  it('rejects a tax rate that is not 0 / 1 / 8 / 10', () => {
     const data = buildInvoice();
     (data['items'] as unknown[]) = [
       { name: 'item', quantity: 1, unitPrice: 1000, taxRate: 5 },

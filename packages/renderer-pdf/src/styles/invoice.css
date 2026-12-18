@@ -164,6 +164,17 @@ body {
   margin-right: 1mm;
 }
 
+.mdb-invoice__items .item-date {
+  margin-left: 2mm;
+  color: var(--mdb-color-muted);
+  font-size: 0.85em;
+}
+
+.mdb-invoice__mark-legend {
+  margin: 1mm 0 3mm;
+  font-size: 0.85em;
+}
+
 /* Placeholder rows padded by the renderer so the items table always shows the
    conventional fixed-row look. Keep them visually quiet but the same height
    as a real row — the &nbsp; in the first cell handles line-height. */

@@ -89,6 +89,19 @@ apps/<channel-name>/
 - README.md にインストール方法とビルド方法を書く
 - 該当 Marketplace への submit 手順は `docs/release/<channel>.md` に残す
 
+## デスクトップの版を出す
+
+タグ（`v0.43.0` など）を push する前に、README と配布ページが出す版に追いついているかを確かめる。
+
+```bash
+pnpm release:check            # apps/desktop/package.json の版で確かめる
+node scripts/release-check.mjs v0.43.0
+```
+
+- **機械が見るもの**: 版を持つ 4 ファイル（`package.json` / `tauri.conf.json` / `Cargo.toml` / `Cargo.lock`）の一致、変更履歴（日本語・英語）にその版の節があること、README と LP に古い版の書き残しやリンク切れ・画像切れが無いこと。
+- **人が見るもの**: README と LP の機能の説明と画面の写真が、出す版の中身と合っているか。見直したら `apps/desktop/release-review.json` の `version` を出す版にする。
+- 同じ確かめが `release.yml` の最初の job で走り、外れていればインストーラを建てずに止まる。試しの版（`-rc.N`）では変更履歴と人の見直しは求めない。
+
 ## コミット規約
 
 ```
