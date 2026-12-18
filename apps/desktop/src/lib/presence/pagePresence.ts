@@ -11,6 +11,8 @@
  *
  * Markdown の本文も、同じ部屋・文書の相手とだけ写しを分け合う。荷は書き込みと同じ通り道を通り、
  * 種類で振り分ける。部屋か文書か出入口を替えたら写しを手放す（画面は開き直して分け合い直す）。
+ * 検証シートの表も同じ道で、行とセルの形のまま分け合う。1 つの文書は本文か表のどちらかなので、
+ * 写しは同時に 1 つだけ持つ。
  */
 
 import type { DeskRoom, PresenceGateway } from './gateway';
@@ -26,6 +28,8 @@ import {
 import type { VisiblePeer } from './peers';
 import type { Place } from './place';
 import { createPresenceSession, type PresenceSession } from './session';
+import { createTableSession, type TableSession } from './tableSession';
+import { tableKey, type SharedRows } from './tableShare';
 import { createTextSession, type TextSession } from './textSession';
 import type * as Y from 'yjs';
 
@@ -64,6 +68,13 @@ export interface PagePresence {
   shareText(initial: string): Y.Text | null;
   /** 分け合っている写し。部屋・文書・出入口を替えると null に戻る（onChange で知らせる）。 */
   sharedText(): Y.Text | null;
+  /**
+   * 開いている検証シートの表を、同じ部屋・文書の相手と分け合い始める。
+   * 決まっていないときは null。同じ列の形で分け合っていれば今の写しを返し、列の形が違えば分け合い直す。
+   */
+  shareTable(columns: readonly string[], initial: SharedRows): TableSession | null;
+  /** 分け合っている表の写し。部屋・文書・出入口を替えると null に戻る。 */
+  sharedTable(): TableSession | null;
   onChange(listener: () => void): () => void;
   dispose(): void;
 }
@@ -91,6 +102,9 @@ export function createPagePresence(
   let inkSent = false;
   // 今の部屋・文書で分け合っている本文の写し。
   let textSession: TextSession | null = null;
+  // 今の部屋・文書で分け合っている表の写しと、その列の形。
+  let tableSession: TableSession | null = null;
+  let tableShape: string | null = null;
 
   const notify = () => {
     for (const listener of listeners) listener();
@@ -129,6 +143,7 @@ export function createPagePresence(
 
   function shareText(initial: string): Y.Text | null {
     if (textSession !== null) return textSession.text;
+    stopText();
     const target = gateway;
     if (target === null || room === null || document === null) return null;
     const [r, d] = [room, document];
@@ -138,10 +153,30 @@ export function createPagePresence(
     return textSession.text;
   }
 
+  function shareTable(columns: readonly string[], initial: SharedRows): TableSession | null {
+    const shape = tableKey(columns);
+    if (tableSession !== null && tableShape === shape) return tableSession;
+    stopText();
+    const target = gateway;
+    if (target === null || room === null || document === null) return null;
+    const [r, d] = [room, document];
+    const limit = inkBudget(d, r);
+    if (limit === null) return null;
+    tableSession = createTableSession(columns, initial, (payload) => target.sendInk(d, payload, r), { limit });
+    tableShape = shape;
+    return tableSession;
+  }
+
+  /** 本文と表の写しを手放す。 */
   function stopText(): void {
     textSession?.dispose();
     textSession = null;
+    tableSession?.dispose();
+    tableSession = null;
+    tableShape = null;
   }
+
+  const sharing = (): boolean => textSession !== null || tableSession !== null;
 
   const ink: InkSender = {
     update: (id, sheet, stroke) => inkTo()?.update(id, sheet, stroke),
@@ -182,7 +217,7 @@ export function createPagePresence(
     inkSent = false;
     peerInk.reset();
     // 写しの送り先は前の出入口に結び付いている。手放して、画面から分け合い直してもらう。
-    const hadText = textSession !== null;
+    const hadText = sharing();
     stopText();
     gateway = next;
     if (hadText) notify();
@@ -199,8 +234,8 @@ export function createPagePresence(
     });
     const stopInk = next.subscribeInk((update) => {
       if (update.room !== room || update.document !== document) return;
-      if (textSession !== null && isTextPayload(update.payload)) textSession.receive(update.payload);
-      else peerInk.apply(update.who, update.payload);
+      if (!isTextPayload(update.payload)) peerInk.apply(update.who, update.payload);
+      else (textSession ?? tableSession)?.receive(update.payload);
     });
     // 相手が文書を閉じたら、その相手の線はもう指す先が無い。
     const stopClosed = next.subscribe((update) => {
@@ -252,6 +287,8 @@ export function createPagePresence(
     onInk: (listener) => peerInk.onChange(listener),
     shareText,
     sharedText: () => textSession?.text ?? null,
+    shareTable,
+    sharedTable: () => tableSession,
     onChange(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

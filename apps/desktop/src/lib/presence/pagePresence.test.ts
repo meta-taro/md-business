@@ -331,4 +331,62 @@ describe('createPagePresence', () => {
       them.dispose();
     });
   });
+  describe('検証シートの表の同時編集', () => {
+    async function second(name: string) {
+      let give: (gateway: PresenceGateway | null) => void = () => {};
+      const presence = createPagePresence((listener) => {
+        give = listener;
+        return Promise.resolve(() => {});
+      });
+      await Promise.resolve();
+      give(hub.join(name));
+      return presence;
+    }
+    const COLUMNS = ['項目', '結果'];
+    const base = { rowIds: ['r000000000001', 'r000000000002'], rows: [['ログイン', ''], ['検索', '']] };
+
+    it('同じ部屋・文書で表を共有した 2 人の、別々のセルの直しが揃う', async () => {
+      const me = await start();
+      const them = await second('them');
+      for (const p of [me, them]) {
+        p.open(A);
+        p.setRoom(R1);
+      }
+      const mine = me.shareTable(COLUMNS, base)!;
+      const theirs = them.shareTable(COLUMNS, base)!;
+      mine.read();
+      theirs.read();
+      mine.edit({ rowIds: base.rowIds, rows: [['ログイン', 'OK'], ['検索', '']] });
+      theirs.edit({ rowIds: base.rowIds, rows: [['ログイン', ''], ['検索', 'NG']] });
+      const want = { rowIds: base.rowIds, rows: [['ログイン', 'OK'], ['検索', 'NG']] };
+      expect(mine.read()).toEqual(want);
+      expect(theirs.read()).toEqual(want);
+      me.dispose();
+      them.dispose();
+    });
+
+    it('部屋を選んでいないと共有せず、文書を替えたら共有をやめる', async () => {
+      const me = await start();
+      me.open(A);
+      expect(me.shareTable(COLUMNS, base)).toBeNull();
+      me.setRoom(R1);
+      expect(me.shareTable(COLUMNS, base)).not.toBeNull();
+      expect(me.sharedTable()).not.toBeNull();
+      me.open(B);
+      expect(me.sharedTable()).toBeNull();
+      me.dispose();
+    });
+
+    it('列の形を替えて分け合い直すと、前の写しを手放して新しい形で始める', async () => {
+      const me = await start();
+      me.open(A);
+      me.setRoom(R1);
+      const first = me.shareTable(COLUMNS, base)!;
+      expect(me.shareTable(COLUMNS, base)).toBe(first);
+      const wider = me.shareTable(['項目', '結果', '備考'], { rowIds: ['r000000000001'], rows: [['a', '', '']] })!;
+      expect(wider).not.toBe(first);
+      expect(wider.read().rows).toEqual([['a', '', '']]);
+      me.dispose();
+    });
+  });
 });
