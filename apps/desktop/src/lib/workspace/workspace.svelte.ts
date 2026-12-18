@@ -45,6 +45,7 @@ import {
   serializeRecentFolders,
 } from './recentFolders';
 import { isImagePath } from './imageFile';
+import { rebaseEdit } from '$lib/editor/rebaseEdit';
 import type { GridView } from '$lib/tsv/gridView';
 import { imageDoc, openedDoc, seedDoc, type DocState, type DocTab, type OpenImage } from './docState';
 import {
@@ -138,6 +139,11 @@ class WorkspaceStore {
    * 同じ値を渡す。
    */
   siteVisible = $state<boolean>(false);
+  /**
+   * 開いている文書を同時編集しているか（画面側が写しを付けている間 true）。
+   * している間は外の書き込みを競合で止めず、手元の書き換えに足す（{@link mergeExternal}）。
+   */
+  coEditing = $state<boolean>(false);
 
   /**
    * 開いている文書の並び。「編集の唯一の真実」は文書ごとに要るので、1 枚ぶんを
@@ -893,6 +899,35 @@ class WorkspaceStore {
   flagConflict(relPath: string): void {
     const tab = findByPath(this.tabs, relPath);
     if (tab !== null) tab.conflict = true;
+  }
+
+  /**
+   * 同時編集中に外（AI の書き込みなど）で開いている文書が書き換わったとき、手元の未保存の
+   * 書き換えを残したまま外の書き換えだけを足す。足した分はエディタから写しへ入り、相手へ届く。
+   * 重なって決められなければ競合として見せる。
+   */
+  async mergeExternal(relPath: string): Promise<void> {
+    if (this.root === null) return;
+    const tab = findByPath(this.tabs, relPath);
+    if (tab === null) return;
+    let theirs: string;
+    try {
+      theirs = await invoke<string>('read_document', {
+        root: this.root,
+        relPath,
+        includeSite: this.siteVisible,
+      });
+    } catch (e) {
+      this.error = errorMessage(e);
+      return;
+    }
+    const merged = rebaseEdit(tab.savedSource, tab.source, theirs);
+    if (merged === null) {
+      tab.conflict = true;
+      return;
+    }
+    tab.source = merged;
+    tab.savedSource = theirs;
   }
 
   /** 競合バナーの「再読込（編集を破棄）」。外部内容で開き直し、競合状態を解く。 */

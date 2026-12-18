@@ -788,12 +788,14 @@
     const writable = path !== null && /\.md$/i.test(path) && dataDoc === null && !sitePart;
     if (!presence || !writable || presence.room() === null) {
       coEditText = null;
+      workspace.coEditing = false;
       return;
     }
     // 先に今の文書へ切り替えておく。開いた文書の effect より先に走ると、前の文書の写しを
     // 返されてエディタの本文がそれで上書きされる。
     presence.open(presenceDoc);
     coEditText = untrack(() => presence.shareText(workspace.source));
+    workspace.coEditing = coEditText !== null;
   });
   const editorPeerMarks = $derived(lineMarks(peers, source.split('\n').length));
   const gridPeerMarks = $derived(
