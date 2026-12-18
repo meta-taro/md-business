@@ -69,7 +69,7 @@ describe('translateInvoiceError — common keywords', () => {
       message: 'must be equal to one of the allowed values',
       keyword: 'enum',
     });
-    expect(msg).toBe('品目[1]の税率は 10 / 8 / 0 のいずれかである必要があります');
+    expect(msg).toBe('品目[1]の税率は 10 / 8 / 1 / 0 のいずれかである必要があります');
   });
 
   it('enum falls back when the path is not in the allowed-values table', () => {

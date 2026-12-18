@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { renderInvoiceBody } from '../src/template.js';
-import { standardInvoice, mixedRateInvoice, taxExemptInvoice, xssInvoice } from './fixtures.js';
+import { standardInvoice, mixedRateInvoice, taxExemptInvoice, xssInvoice, foodRateTransitionInvoice } from './fixtures.js';
 
 describe('renderInvoiceBody — standard invoice', () => {
   const html = renderInvoiceBody(standardInvoice());
@@ -60,6 +60,11 @@ describe('renderInvoiceBody — mixed rate', () => {
     expect(html).toContain('軽減税率');
     expect(html).toMatch(/300,000/);
     expect(html).toMatch(/4,800/);
+  });
+
+  it('explains the ※ mark under the items table', () => {
+    expect(html).toContain('※は軽減税率対象');
+    expect(html).not.toContain('★');
   });
 
   it('omits the exempt row when its subtotal is zero', () => {
@@ -279,5 +284,33 @@ describe('renderInvoiceBody — XSS safety', () => {
 
   it('escapes quotation marks in recipient name', () => {
     expect(html).toContain('&quot;双方の顧客&quot;');
+  });
+});
+
+describe('renderInvoiceBody — 8% と 1% が並ぶ', () => {
+  const html = renderInvoiceBody(foodRateTransitionInvoice());
+
+  it('8% に ※、1% に ★ を付け、凡例を分ける', () => {
+    expect(html).toMatch(/※<\/span>米（3月分）/);
+    expect(html).toMatch(/★<\/span>米（4月分）/);
+    expect(html).toContain('※は軽減税率（8%）対象');
+    expect(html).toContain('★は軽減税率（1%）対象');
+  });
+
+  it('税率別小計に 8% と 1% の行をそれぞれ出す', () => {
+    expect(html).toContain('軽減税率（8%）');
+    expect(html).toContain('軽減税率（1%）');
+    expect(html).toMatch(/軽減税率（1%）<\/td>\s*<td class="numeric">[^<]*5,000/);
+  });
+
+  it('明細の売った日を出す', () => {
+    expect(html).toContain('03/28');
+    expect(html).toContain('04/02');
+  });
+});
+
+describe('renderInvoiceBody — 軽減税率が無い', () => {
+  it('凡例を出さない', () => {
+    expect(renderInvoiceBody(standardInvoice())).not.toContain('mdb-invoice__mark-legend');
   });
 });
