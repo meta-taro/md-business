@@ -35,8 +35,8 @@
 | 2 | 登録番号 | `issuer.registrationNumber`（`T` + 13 桁、`^T\d{13}$`） |
 | 3 | 取引年月日 | `issueDate`（ISO 8601 `YYYY-MM-DD`） |
 | 4 | 取引内容（軽減税率対象品目の旨） | `items[].name` + `items[].isReducedRate` |
-| 5 | 税率ごとに区分して合計した対価の額（税抜）・適用税率 | `taxSummary.{standard\|reduced\|exempt}.{subtotal,rate}` |
-| 6 | 税率ごとに区分した消費税額等 | `taxSummary.{standard\|reduced\|exempt}.tax` |
+| 5 | 税率ごとに区分して合計した対価の額（税抜）・適用税率 | `taxSummary.{standard\|reduced\|reducedFood\|exempt}.{subtotal,rate}` |
+| 6 | 税率ごとに区分した消費税額等 | `taxSummary.{standard\|reduced\|reducedFood\|exempt}.tax` |
 | 7 | 書類の交付を受ける事業者の氏名又は名称 | `recipient.name` |
 
 ## トップレベルフィールド
@@ -60,9 +60,17 @@
 
 ## 税率 enum
 
-`taxRate` および `taxSummary.*.rate` は `0 | 8 | 10` のみ許容（軽減税率 8%、標準税率 10%、非課税 0%）。
+`taxRate` および `taxSummary.*.rate` は `0 | 1 | 8 | 10` のみ許容（標準税率 10%、軽減税率 8%、飲食料品 1%、非課税 0%）。
 
-将来的に税制改正で税率が追加された場合は `invoice/v2` を新設して対応する。
+### 飲食料品の 1%（2027-04-01〜2029-03-31）
+
+- 税率は請求書の発行日ではなく、**売った日**で決まる。3 月締め・4 月発行の請求書には 8% と 1% の明細が並ぶ。
+- 明細ごとの売った日は `items[].date`（`YYYY-MM-DD`・任意）に書く。日本語キーは `取引日` / `販売日` / `日付`。省略したときは `issueDate` で判定する。
+- 1% の明細の集計は `taxSummary.reducedFood`（`rate: 1`）。1% の明細が無い請求書では持たない（必須の 3 区分は変わらない）。
+- 1% の明細には `isReducedRate` が自動で付く。売った日が期間の外なら、自動計算が警告を返す。期間中の 8% は警告しない（飲食料品以外の 8% は残るため）。
+- PDF では 8% の明細に ※、1% の明細に ★ を付け、明細表の下に凡例を出す。
+
+追加は任意の項目だけなので、既存の `invoice/v1` の文書はそのまま通る。
 
 ## 振込先 `accountType`
 

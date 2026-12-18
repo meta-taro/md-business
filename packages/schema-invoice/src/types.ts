@@ -1,6 +1,6 @@
 import type { InvoiceDocumentType } from './documentType.js';
 
-export type TaxRate = 0 | 8 | 10;
+export type TaxRate = 0 | 1 | 8 | 10;
 export type AccountType = '普通' | '当座' | '貯蓄';
 
 export interface InvoiceIssuer {
@@ -35,6 +35,8 @@ export interface InvoiceItem {
   unitPrice: number;
   taxRate: TaxRate;
   isReducedRate?: boolean;
+  /** 売った日 (YYYY-MM-DD)。税率はこの日で決まる。省略時は発行日。 */
+  date?: string;
   note?: string;
 }
 
@@ -47,6 +49,8 @@ export interface InvoiceTaxBucket {
 export interface InvoiceTaxSummary {
   standard: InvoiceTaxBucket;
   reduced: InvoiceTaxBucket;
+  /** 飲食料品の 1%（2027-04-01〜2029-03-31）。1% の明細があるときだけ持つ。 */
+  reducedFood?: InvoiceTaxBucket;
   exempt: InvoiceTaxBucket;
 }
 

@@ -127,12 +127,17 @@
           },
           "taxRate": {
             "type": "number",
-            "enum": [0, 8, 10],
-            "description": "Tax rate (%) — 0 / 8 (軽減税率) / 10 (標準税率)."
+            "enum": [0, 1, 8, 10],
+            "description": "Tax rate (%) — 0 / 1 (飲食料品・2027-04-01〜2029-03-31) / 8 (軽減税率) / 10 (標準税率)."
           },
           "isReducedRate": {
             "type": "boolean",
-            "description": "Whether this item is subject to the reduced tax rate (軽減税率対象品目). Required to be true when taxRate is 8."
+            "description": "Whether this item is subject to the reduced tax rate (軽減税率対象品目). Set automatically when taxRate is 8 or 1."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Date the item was sold (取引日) in ISO 8601 YYYY-MM-DD. The tax rate follows this date, not the issue date. Falls back to issueDate when omitted."
           },
           "note": {
             "type": "string",
@@ -149,6 +154,10 @@
       "properties": {
         "standard": { "$ref": "#/$defs/taxBucket" },
         "reduced": { "$ref": "#/$defs/taxBucket" },
+        "reducedFood": {
+          "$ref": "#/$defs/taxBucket",
+          "description": "1% bucket for food and drink (2027-04-01〜2029-03-31). Present only when an item uses taxRate 1."
+        },
         "exempt": { "$ref": "#/$defs/taxBucket" }
       }
     },
@@ -238,7 +247,7 @@
       "properties": {
         "rate": {
           "type": "number",
-          "enum": [0, 8, 10]
+          "enum": [0, 1, 8, 10]
         },
         "subtotal": {
           "type": "number",

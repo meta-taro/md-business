@@ -39,15 +39,11 @@ export function autofillInvoice(input: unknown): AutofillResult {
 
   const items = Array.isArray(data['items']) ? data['items'] : [];
   applyItemDefaults(items, warnings);
+  checkFoodRatePeriod(items, data['issueDate'], warnings);
   checkIssuerQualification(data['issuer'], warnings);
 
   const buckets = computeBuckets(items, rounding);
-
-  const computedSummary = {
-    standard: { rate: 10 as TaxRate, subtotal: buckets[10].subtotal, tax: buckets[10].tax },
-    reduced: { rate: 8 as TaxRate, subtotal: buckets[8].subtotal, tax: buckets[8].tax },
-    exempt: { rate: 0 as TaxRate, subtotal: buckets[0].subtotal, tax: buckets[0].tax },
-  };
+  const computedSummary = buildSummary(buckets, hasRate(items, 1));
 
   const supplied = data['taxSummary'];
   if (supplied == null) {
@@ -56,13 +52,9 @@ export function autofillInvoice(input: unknown): AutofillResult {
     diffSummary(supplied, computedSummary, warnings);
   }
 
-  const computedTotals = {
-    subtotal: buckets[10].subtotal + buckets[8].subtotal + buckets[0].subtotal,
-    tax: buckets[10].tax + buckets[8].tax + buckets[0].tax,
-    total:
-      buckets[10].subtotal + buckets[8].subtotal + buckets[0].subtotal +
-      buckets[10].tax + buckets[8].tax + buckets[0].tax,
-  };
+  const subtotal = RATES.reduce<number>((sum, rate) => sum + buckets[rate].subtotal, 0);
+  const tax = RATES.reduce<number>((sum, rate) => sum + buckets[rate].tax, 0);
+  const computedTotals = { subtotal, tax, total: subtotal + tax };
 
   const suppliedTotals = data['totals'];
   if (suppliedTotals == null) {
@@ -105,8 +97,8 @@ function checkIssuerQualification(issuer: unknown, warnings: AutofillWarning[]):
 function applyItemDefaults(items: unknown[], warnings: AutofillWarning[]): void {
   items.forEach((item, idx) => {
     if (!isPlainObject(item)) return;
-    if (item['taxRate'] === 8 && item['isReducedRate'] === undefined) {
-      // 軽減税率 (8%) items are required by 適格請求書 regulation to be flagged.
+    if ((item['taxRate'] === 8 || item['taxRate'] === 1) && item['isReducedRate'] === undefined) {
+      // 軽減税率 (8% / 1%) items are required by 適格請求書 regulation to be flagged.
       // Auto-set the flag instead of forcing every author to remember it.
       item['isReducedRate'] = true;
     }
@@ -119,15 +111,59 @@ function applyItemDefaults(items: unknown[], warnings: AutofillWarning[]): void 
   });
 }
 
+// 飲食料品の 1% が適用される期間（両端を含む）。税率は売った日で決まる。
+const FOOD_RATE_FROM = '2027-04-01';
+const FOOD_RATE_UNTIL = '2029-03-31';
+
+/**
+ * 1% は期間限定の税率なので、期間外の日付で 1% を付けた明細は打ち間違いの可能性が高い。
+ * 期間中の 8% は警告しない — 飲食料品以外（新聞など）は 8% のまま残るため。
+ */
+function checkFoodRatePeriod(items: unknown[], issueDate: unknown, warnings: AutofillWarning[]): void {
+  items.forEach((item, idx) => {
+    if (!isPlainObject(item) || item['taxRate'] !== 1) return;
+    const date = typeof item['date'] === 'string' ? item['date'] : issueDate;
+    if (typeof date !== 'string' || date.length === 0) return;
+    if (date >= FOOD_RATE_FROM && date <= FOOD_RATE_UNTIL) return;
+    warnings.push({
+      path: `items[${idx}].taxRate`,
+      message: `税率 1% は ${FOOD_RATE_FROM}〜${FOOD_RATE_UNTIL} に売った飲食料品だけに使えます（この明細の日付: ${date}）。売った日が期間外なら 8% にしてください。売った日が発行日と違う場合は明細に「取引日」を書いてください。`,
+    });
+  });
+}
+
 interface Bucket {
   subtotal: number;
   tax: number;
+}
+
+type SummaryKey = 'standard' | 'reduced' | 'reducedFood' | 'exempt';
+type ComputedSummary = Partial<Record<SummaryKey, Bucket & { rate: TaxRate }>>;
+
+const RATES: readonly TaxRate[] = [10, 8, 1, 0];
+const SUMMARY_KEYS: Record<SummaryKey, TaxRate> = { standard: 10, reduced: 8, reducedFood: 1, exempt: 0 };
+
+function hasRate(items: unknown[], rate: TaxRate): boolean {
+  return items.some((item) => isPlainObject(item) && item['taxRate'] === rate);
+}
+
+/**
+ * 1% の器は 1% の明細があるときだけ足す。今までの請求書の出力（3 つの器）を変えないため。
+ */
+function buildSummary(buckets: Record<TaxRate, Bucket>, withFood: boolean): ComputedSummary {
+  const summary: ComputedSummary = {};
+  for (const [key, rate] of Object.entries(SUMMARY_KEYS) as [SummaryKey, TaxRate][]) {
+    if (key === 'reducedFood' && !withFood) continue;
+    summary[key] = { rate, subtotal: buckets[rate].subtotal, tax: buckets[rate].tax };
+  }
+  return summary;
 }
 
 function computeBuckets(items: unknown[], rounding: TaxRounding): Record<TaxRate, Bucket> {
   const buckets: Record<TaxRate, Bucket> = {
     10: { subtotal: 0, tax: 0 },
     8: { subtotal: 0, tax: 0 },
+    1: { subtotal: 0, tax: 0 },
     0: { subtotal: 0, tax: 0 },
   };
   for (const item of items) {
@@ -135,10 +171,10 @@ function computeBuckets(items: unknown[], rounding: TaxRounding): Record<TaxRate
     const qty = toNumber(item['quantity']);
     const price = toNumber(item['unitPrice']);
     const rate = item['taxRate'];
-    if (rate !== 0 && rate !== 8 && rate !== 10) continue;
-    buckets[rate].subtotal += qty * price;
+    if (!RATES.includes(rate as TaxRate)) continue;
+    buckets[rate as TaxRate].subtotal += qty * price;
   }
-  for (const rate of [10, 8, 0] as TaxRate[]) {
+  for (const rate of RATES) {
     buckets[rate].tax = roundTax(buckets[rate].subtotal * (rate / 100), rounding);
   }
   return buckets;
@@ -152,13 +188,13 @@ function roundTax(raw: number, mode: TaxRounding): number {
 
 function diffSummary(
   supplied: Record<string, unknown>,
-  computed: { standard: Bucket & { rate: TaxRate }; reduced: Bucket & { rate: TaxRate }; exempt: Bucket & { rate: TaxRate } },
+  computed: ComputedSummary,
   warnings: AutofillWarning[],
 ): void {
-  for (const key of ['standard', 'reduced', 'exempt'] as const) {
+  for (const key of Object.keys(SUMMARY_KEYS) as SummaryKey[]) {
     const provided = supplied[key];
     const calc = computed[key];
-    if (!isPlainObject(provided)) continue;
+    if (!isPlainObject(provided) || !calc) continue;
     if (toNumber(provided['subtotal']) !== calc.subtotal) {
       warnings.push({
         path: `taxSummary.${key}.subtotal`,
