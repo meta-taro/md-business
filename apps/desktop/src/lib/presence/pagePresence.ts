@@ -149,7 +149,10 @@ export function createPagePresence(
     const [r, d] = [room, document];
     const limit = inkBudget(d, r);
     if (limit === null) return null;
-    textSession = createTextSession(initial, (payload) => target.sendInk(d, payload, r), { limit });
+    // エディタは改行を \n に揃えて持つ。CRLF のまま入れると、写しとの差がエディタへの
+    // 書き換えとして入り、何も打っていないのに未保存になる。
+    const text = initial.replace(/\r\n?/g, '\n');
+    textSession = createTextSession(text, (payload) => target.sendInk(d, payload, r), { limit });
     return textSession.text;
   }
 
