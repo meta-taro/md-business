@@ -53,7 +53,7 @@ Linear は「ほぼ無彩色のニュートラル + 一点の indigo アクセ�
 | `--border-strong` | `#d4d4dc` | 強調境界・区切り |
 | `--text-primary` | `#1c1c22` | 本文・見出し |
 | `--text-secondary` | `#63636e` | 補助・メタ情報 |
-| `--text-tertiary` | `#9b9ba5` | プレースホルダ・非活性 |
+| `--text-tertiary` | `#6c6c76` | プレースホルダ・非活性 |
 | `--text-on-accent` | `#ffffff` | アクセント地の上の文字 |
 
 **ダーク（同等パリティ）**
@@ -69,7 +69,7 @@ Linear は「ほぼ無彩色のニュートラル + 一点の indigo アクセ�
 | `--border-strong` | `#34343d` |
 | `--text-primary` | `#f4f4f6` |
 | `--text-secondary` | `#a0a0ab` |
-| `--text-tertiary` | `#6b6b76` |
+| `--text-tertiary` | `#878792` |
 | `--text-on-accent` | `#ffffff` |
 
 ### 2.3 セマンティック（status バッジ・検証結果）
