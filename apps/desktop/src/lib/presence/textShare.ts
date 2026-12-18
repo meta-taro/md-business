@@ -139,7 +139,7 @@ export function seedText(doc: Y.Doc, text: string): void {
 }
 
 /** 本文から書き手の番号を決める（FNV-1a）。0 は避ける。 */
-function seedClientId(text: string): number {
+export function seedClientId(text: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i += 1) {
     hash ^= text.charCodeAt(i);
