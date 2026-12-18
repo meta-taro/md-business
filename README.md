@@ -133,6 +133,8 @@ Schemas validate required fields.
 PDF renderers generate human-facing documents.
 External accounting tools can be treated as integration targets rather than the primary editing surface.
 
+Japanese tax rates 10% / 8% / 1% (the 1% rate applies to food from 2027-04-01 to 2029-03-31) can sit on one invoice. Each line item can carry its own sale date, which is what the rate is checked against. In the PDF, 8% items are marked ※ and 1% items ★, with a legend under the table.
+
 ## Distribution channels
 
 md-business provides multiple human-facing viewers and automation channels:
