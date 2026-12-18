@@ -78,6 +78,19 @@ describe('decideFileChangeAction', () => {
     ).toBe('conflict');
   });
 
+  it('同時編集の間は、編集中でも外の書き換えを足す（merge）', () => {
+    // 相手の書き換えが届くたびに未保存になるので、conflict で止めると AI の書き込みが相手へ届かない。
+    expect(
+      decideFileChangeAction(
+        ev('modified', 'a.md'),
+        view({ activePath: 'a.md', dirty: true, coEditing: true }),
+      ),
+    ).toBe('merge');
+    expect(
+      decideFileChangeAction(ev('modified', 'a.md'), view({ activePath: 'a.md', coEditing: true })),
+    ).toBe('reload');
+  });
+
   it('開いていないファイルの内容変更は ignore', () => {
     // 未オープン、または別ファイルの modified は画面に無関係なので何もしない。
     expect(decideFileChangeAction(ev('modified', 'other.md'), view({ activePath: 'a.md' }))).toBe(

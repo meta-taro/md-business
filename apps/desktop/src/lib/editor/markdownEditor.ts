@@ -23,6 +23,8 @@ import type { EditorFocusInfo } from '$lib/layout/scrollSync';
 import { searchHighlightField } from './editorSearchBinding';
 import { peerMarksField, setPeerMarks, type PeerMarksPayload } from './peerMarksField';
 import { diffEdit } from './textDiff';
+import { yTextSync } from './yTextSync';
+import type * as Y from 'yjs';
 
 export interface MarkdownEditorOptions {
   /** マウント先の要素。 */
@@ -72,6 +74,11 @@ export interface MarkdownEditorHandle {
   setReadOnly(flag: boolean): void;
   /** 同じ文書を開いている相手の居場所を描き直す。文書は書き換えない。 */
   setPeerMarks(payload: PeerMarksPayload): void;
+  /**
+   * 同時編集の写しを付け外しする（null で外す）。付けている間は、打った分が写しへ入り、
+   * 相手の書き換えがエディタに出る。付けるときは写しの中身にエディタを揃える。
+   */
+  setCoEdit(text: Y.Text | null): void;
   /** リソース破棄（onDestroy から呼ぶ）。 */
   destroy(): void;
 }
@@ -219,6 +226,7 @@ function readOnlyExtension(flag: boolean): Extension {
 export function createMarkdownEditor(options: MarkdownEditorOptions): MarkdownEditorHandle {
   const { parent, doc, onChange, onSync, onCursor, onFind, readOnly = false } = options;
   const readOnlyCompartment = new Compartment();
+  const coEditCompartment = new Compartment();
 
   // プログラム更新（setDoc）中は onChange を抑止し、外部差し替え→再描画の
   // 無限ループを避ける。
@@ -263,6 +271,7 @@ export function createMarkdownEditor(options: MarkdownEditorOptions): MarkdownEd
         findKeymap(onFind),
         baseExtensions(),
         readOnlyCompartment.of(readOnlyExtension(readOnly)),
+        coEditCompartment.of([]),
         updateListener,
       ],
     }),
@@ -318,6 +327,14 @@ export function createMarkdownEditor(options: MarkdownEditorOptions): MarkdownEd
     },
     setPeerMarks(payload: PeerMarksPayload): void {
       view.dispatch({ effects: setPeerMarks.of(payload) });
+    },
+    setCoEdit(text: Y.Text | null): void {
+      // 外してから揃える。付いたまま揃えると、揃えた分が写しへ書き戻される。
+      view.dispatch({ effects: coEditCompartment.reconfigure([]) });
+      if (text === null) return;
+      const edit = diffEdit(view.state.doc.toString(), text.toString());
+      if (edit !== null) view.dispatch({ changes: edit });
+      view.dispatch({ effects: coEditCompartment.reconfigure(yTextSync(text)) });
     },
     destroy(): void {
       scroller?.removeEventListener('scroll', handleScroll);

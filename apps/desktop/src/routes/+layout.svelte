@@ -349,10 +349,12 @@
         activePath: workspace.activePath,
         dirty: workspace.dirty,
         siteVisible: workspace.siteVisible,
+        coEditing: workspace.coEditing,
       });
       if (action === 'reload') void workspace.select(change.relPath);
       else if (action === 'rescan') void workspace.rescanPreservingActive();
       else if (action === 'conflict') workspace.flagConflict(change.relPath);
+      else if (action === 'merge') void workspace.mergeExternal(change.relPath);
       // ブラウザで出している間は、外の編集も出している中身へ反映する。画面の反応
       // （reload / rescan / conflict）とは別で、どれになっても中身は変わっている。
       browserPreview.onFileChanged(change);
