@@ -70,6 +70,8 @@
   import { markdownPlace, repoRelativePath, tsvPlace, type GridCell } from '$lib/presence/pageBinding';
   import { lineMarks } from '$lib/presence/lineMarks';
   import { cellMarks } from '$lib/presence/cellMarks';
+  import { sourceAfterRemote, tableOfSource } from '$lib/presence/tableSource';
+  import type { TableSession } from '$lib/presence/tableSession';
   import type * as Y from 'yjs';
   import TsvGrid from '$lib/tsv/TsvGrid.svelte';
   import DataTreeView from '$lib/data/DataTreeView.svelte';
@@ -788,14 +790,45 @@
     const writable = path !== null && /\.md$/i.test(path) && dataDoc === null && !sitePart;
     if (!presence || !writable || presence.room() === null) {
       coEditText = null;
-      workspace.coEditing = false;
       return;
     }
     // 先に今の文書へ切り替えておく。開いた文書の effect より先に走ると、前の文書の写しを
     // 返されてエディタの本文がそれで上書きされる。
     presence.open(presenceDoc);
     coEditText = untrack(() => presence.shareText(workspace.source));
-    workspace.coEditing = coEditText !== null;
+  });
+  // 検証シートの同時編集: 表は行とセルの形のまま分け合う。表・横のエディタ・元に戻す・外の書き込みの
+  // どれで本文が変わっても、ここで本文から表を読んで写しへ入れる（入口ごとに送ると漏れる）。
+  // 同じ表なら写しは書き換わらないので、相手から戻した本文で呼ばれても送り返さない。
+  let coEditTable = $state.raw<{ session: TableSession; columns: string[] } | null>(null);
+  $effect(() => {
+    void peerTick;
+    const path = workspace.activePath;
+    const shape = isTsv ? tableOfSource(debouncedSource) : null;
+    if (!presence || path === null || !/\.tsv$/i.test(path) || presence.room() === null || shape === null) {
+      coEditTable = null;
+      return;
+    }
+    presence.open(presenceDoc);
+    const session = presence.shareTable(shape.columns, shape.table);
+    session?.edit(shape.table);
+    // 同じ写しなら入れ替えない。入れ替えるたびに相手の書き換えの受け口を張り直すことになる。
+    if (session === null) coEditTable = null;
+    else if (untrack(() => coEditTable?.session) !== session) coEditTable = { session, columns: shape.columns };
+  });
+  $effect(() => {
+    const table = coEditTable;
+    if (table === null) return;
+    return table.session.onRemote(() => {
+      const current = untrack(() => workspace.source);
+      const next = sourceAfterRemote(current, table.columns, table.session);
+      if (next === current) return;
+      workspace.setSource(next);
+      debouncedSource = next;
+    });
+  });
+  $effect(() => {
+    workspace.coEditing = coEditText !== null || coEditTable !== null;
   });
   const editorPeerMarks = $derived(lineMarks(peers, source.split('\n').length));
   const gridPeerMarks = $derived(
