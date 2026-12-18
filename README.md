@@ -203,6 +203,12 @@ Desktop app, opened on the dummy-data folder in [`scripts/demo-workspace`](./scr
 
 ![Qualified invoice](./docs/screenshots/desktop-invoice.png)
 
+## Better with warifu
+
+[warifu](https://meta-taro.github.io/warifu/) is a peer-to-peer room for people and AI agents. On a PC running it, pick a room in the editor header and the people who have the same document open show up on their line in the editor and their cell in the test-sheet grid; pen strokes on a book page appear as you draw. Nothing is sent until you pick a room.
+
+In the next version, the Markdown body and the test-sheet grid are shared through the room and merge character by character and cell by cell. What an AI agent writes through the MCP server goes in the same way, so agents on different PCs can edit the same file at once and each receives the other's change.
+
 ## Forking & customization
 
 md-business is MIT-licensed and explicitly designed to be forked for in-house, consulting, and per-vendor deployments. See [`docs/fork-guide/`](./docs/fork-guide/README.md) for the recommended fork strategies, upstream sync workflow, per-package customization points, and distribution channel notes.
