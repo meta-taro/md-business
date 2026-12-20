@@ -81,3 +81,46 @@ describe('TsvGrid.svelte の行背景', () => {
     expect(svelte).not.toContain('--row-tint-bg');
   });
 });
+
+// 本文より弱い文字色も、読ませる文字に使っている。地の色のどれに載っても
+// WCAG 2.1 AA（通常の文字で 4.5:1）を割らないことを縛る。
+describe('文字色のコントラスト', () => {
+  const css = read('./tokens.css');
+
+  const tokensOf = (selector: string): Map<string, string> => {
+    const body = rootBlocks(css)
+      .filter((b) => b.selector === selector)
+      .map((b) => b.body)
+      .join('\n');
+    const found = new Map<string, string>();
+    for (const m of body.matchAll(/(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) found.set(m[1], m[2]);
+    return found;
+  };
+
+  const luminance = (hex: string): number => {
+    const [r, g, b] = [1, 3, 5]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+
+  const contrast = (a: string, b: string): number => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  const TEXTS = ['--text-primary', '--text-secondary', '--text-tertiary'];
+  const BACKGROUNDS = ['--bg-app', '--bg-subtle', '--bg-sunken', '--bg-elevated', '--bg-hover'];
+
+  for (const selector of [':root', ":root[data-theme='dark']"]) {
+    it(`${selector} の文字色は、どの地の色でも 4.5:1 以上`, () => {
+      const tokens = { ...Object.fromEntries(tokensOf(':root')), ...Object.fromEntries(tokensOf(selector)) };
+      for (const text of TEXTS) {
+        for (const bg of BACKGROUNDS) {
+          const ratio = contrast(tokens[text], tokens[bg]);
+          expect(ratio, `${text} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+  }
+});
