@@ -291,6 +291,16 @@ describe('createPagePresence', () => {
       them.dispose();
     });
 
+    // エディタは改行を \n に揃えて持つ。CRLF のまま写しに入れると、写しとエディタの差が
+    // 「書き換え」としてエディタへ入り、何も打っていないのに未保存になる。
+    it('CRLF の本文は \\n に揃えて写しに入れる', async () => {
+      const me = await start();
+      me.open(A);
+      me.setRoom(R1);
+      expect(me.shareText('1 行目\r\n2 行目\r3 行目\n')?.toString()).toBe('1 行目\n2 行目\n3 行目\n');
+      me.dispose();
+    });
+
     it('部屋を選んでいないと共有しない', async () => {
       const me = await start();
       me.open(A);
