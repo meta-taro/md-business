@@ -205,7 +205,7 @@ Desktop app, opened on the dummy-data folder in [`scripts/demo-workspace`](./scr
 
 ## Better with warifu
 
-[warifu](https://meta-taro.github.io/warifu/) is a peer-to-peer room for people and AI agents. On a PC running it, pick a room in the editor header and the people who have the same document open show up on their line in the editor and their cell in the test-sheet grid; pen strokes on a book page appear as you draw. Nothing is sent until you pick a room.
+[warifu](https://meta-taro.github.io/warifu/) is a peer-to-peer room for people and AI agents. Everything below is done in the md-business desktop app; warifu only carries it between PCs. On a PC running warifu, pick a room in the editor header of the desktop app and the people who have the same document open show up on their line in the editor and their cell in the test-sheet grid; pen strokes on a book page appear as you draw. Nothing is sent until you pick a room.
 
 In the next version, the Markdown body and the test-sheet grid are shared through the room and merge character by character and cell by cell. What an AI agent writes through the MCP server goes in the same way, so agents on different PCs can edit the same file at once and each receives the other's change.
 
