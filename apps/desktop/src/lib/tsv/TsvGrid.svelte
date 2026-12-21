@@ -55,6 +55,7 @@
   import { canFillDown, fillDown } from './gridFill';
   import {
     MIN_COL_WIDTH,
+    MAX_COL_WIDTH,
     defaultColWidths,
     resizeColWidth,
     setColWidth,
@@ -62,10 +63,12 @@
   } from './gridLayout';
   import {
     DEFAULT_ROW_HEIGHT,
+    MIN_ROW_HEIGHT,
     resizeRowHeight,
     setRowHeight,
   } from './gridRowLayout';
   import { rowWindow, scrollToRow, tailSpace } from './gridWindow';
+  import { planResizeKey } from './gridResizeKey';
   import { NOTE_FOLD_MIN, noteFoldKey, noteFoldValue, resolveNoteFold } from './noteFold';
   import { clampView, type GridView } from './gridView';
   import ColumnSortFilterMenu from './ColumnSortFilterMenu.svelte';
@@ -885,6 +888,20 @@
     persistLayout(); // 自動幅も tsv へ焼く
   }
 
+  // つまみをキーで動かす（マウスを使えない人の道）。1 段ごとに tsv へ焼く。
+  function onResizeKey(col: number, event: KeyboardEvent): void {
+    const plan = planResizeKey(event.key, 'column', event.shiftKey);
+    if (plan === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (plan.kind === 'fit') {
+      autoFitColumn(col);
+      return;
+    }
+    colWidths = setColWidth(colWidths, col, resizeColWidth(colWidths[col] ?? MIN_COL_WIDTH, plan.delta));
+    persistLayout();
+  }
+
   // ── 行高（px）。列幅と対称。行境界のドラッグで可変。tr の height は
   //    最小高として効くので、折り返し内容がそれより高ければ内容が伸びる。状態は上のレイアウト
   //    セクションで rowHeights として宣言済み（directives から復元・変更で永続化）。 ──
@@ -914,6 +931,19 @@
   function autoFitRow(row: number): void {
     rowHeights = setRowHeight(rowHeights, row, DEFAULT_ROW_HEIGHT);
     persistLayout(); // 既定へ戻した行高も tsv へ焼く（既定なら sparse で行が消える）
+  }
+
+  function onRowResizeKey(row: number, event: KeyboardEvent): void {
+    const plan = planResizeKey(event.key, 'row', event.shiftKey);
+    if (plan === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (plan.kind === 'fit') {
+      autoFitRow(row);
+      return;
+    }
+    rowHeights = setRowHeight(rowHeights, row, resizeRowHeight(rowHeights[row] ?? DEFAULT_ROW_HEIGHT, plan.delta));
+    persistLayout();
   }
 
   // ── 列の表示モード（clip / wrap / overflow）と寄せ（left / center / right）。右クリック
@@ -1555,6 +1585,12 @@
         copied = null;
         return;
       }
+      // Shift+Space は今の行を丸ごと選ぶ（表計算と同じ）。行番号のクリックのキー版。
+      if (event.shiftKey && event.key === ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        selectWholeRow(row);
+        return;
+      }
       // Ctrl+A は表全体を選択（nav 中のみ。編集中はセル入力側の全選択に譲る）。
       if ((event.ctrlKey || event.metaKey) && (event.key === 'a' || event.key === 'A')) {
         event.preventDefault();
@@ -2084,14 +2120,22 @@
                 </button>
               {/if}
               <!-- 列幅リサイズのグリップ。掴んで左右ドラッグで列幅を変える（スプレ同様）。
-                   ダブルクリックで内容に合わせた自動幅。キーボード列幅調整は未提供。 -->
-              <!-- svelte-ignore a11y_no_static_element_interactions -->
+                   ダブルクリック / Enter で内容に合わせた自動幅、左右の矢印で 1 段ずつ。
+                   Tab で止まるのは今いる列のつまみだけ（全列に止まると表を抜けるまでが長い）。 -->
+              <!-- フォーカスできる separator は WAI-ARIA では操作部品だが、検査はそれを知らない。 -->
+              <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+              <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
               <span
                 class="col-resize"
                 role="separator"
+                tabindex={col === selection.focus.col ? 0 : -1}
                 aria-orientation="vertical"
+                aria-valuenow={colWidths[col] ?? MIN_COL_WIDTH}
+                aria-valuemin={MIN_COL_WIDTH}
+                aria-valuemax={MAX_COL_WIDTH}
                 aria-label={t('grid.colResizeLabel', { name: column.name })}
                 title={t('grid.colResizeTitle')}
+                onkeydown={(e) => onResizeKey(col, e)}
                 onpointerdown={(e) => onResizeStart(col, e)}
                 onpointermove={onResizeMove}
                 onpointerup={onResizeEnd}
@@ -2119,7 +2163,8 @@
             class:diff-added={isAddedRow(r)}
             style={`height:${rowHeights[r] ?? DEFAULT_ROW_HEIGHT}px${tint ? `; --row-tint:${tint}` : ''}`}
           >
-            <!-- 行番号クリックで行全体を選択（スプレ同様）。下端のグリップは行高リサイズ。 -->
+            <!-- 行番号クリックで行全体を選択（スプレ同様）。キーでは表の中で Shift+Space。
+                 下端のグリップは行高リサイズ。 -->
             <!-- svelte-ignore a11y_click_events_have_key_events -->
             <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
             <th
@@ -2132,14 +2177,21 @@
             >
               {r + 1}
               <!-- 行高リサイズのグリップ（行番号セル下端）。ドラッグで高さ変更、
-                   ダブルクリックで既定高に戻す。キーボード操作は未提供。 -->
-              <!-- svelte-ignore a11y_no_static_element_interactions -->
+                   ダブルクリック / Enter で既定高に戻す、上下の矢印で 1 段ずつ。
+                   Tab で止まるのは今いる行のつまみだけ。 -->
+              <!-- フォーカスできる separator は WAI-ARIA では操作部品だが、検査はそれを知らない。 -->
+              <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+              <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
               <span
                 class="row-resize"
                 role="separator"
+                tabindex={r === selection.focus.row ? 0 : -1}
                 aria-orientation="horizontal"
+                aria-valuenow={rowHeights[r] ?? DEFAULT_ROW_HEIGHT}
+                aria-valuemin={MIN_ROW_HEIGHT}
                 aria-label={t('grid.rowResizeLabel', { row: r + 1 })}
                 title={t('grid.rowResizeTitle')}
+                onkeydown={(e) => onRowResizeKey(r, e)}
                 onpointerdown={(e) => onRowResizeStart(r, e)}
                 onpointermove={onRowResizeMove}
                 onpointerup={onRowResizeEnd}
