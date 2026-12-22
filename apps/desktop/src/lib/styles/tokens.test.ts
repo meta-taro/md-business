@@ -124,3 +124,23 @@ describe('文字色のコントラスト', () => {
     });
   }
 });
+
+describe('動きを減らす設定とフォーカス表示', () => {
+  const css = read('./tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const reduced = css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
+
+  // 部品ごとに 120ms などを直書きした動きがある。トークンを縮めるだけでは
+  // それらが残るので、全要素の遷移と動きをまとめて止める。
+  it('動きを減らす設定では、トークンを使わない遷移と動きも止める', () => {
+    expect(reduced).toMatch(/transition-duration:\s*1ms\s*!important/);
+    expect(reduced).toMatch(/animation-duration:\s*1ms\s*!important/);
+    expect(reduced).toMatch(/animation-iteration-count:\s*1\s*!important/);
+  });
+
+  // 個別の見た目を持たない要素も、キーで移った先が見えるようにする。
+  // :where() で詳細度を 0 にし、部品側の :focus-visible を上書きしない。
+  it('キー操作のフォーカスに既定の輪郭を付け、部品側の指定を上書きしない', () => {
+    const rule = css.match(/:where\(:focus-visible\)\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(rule).toMatch(/outline:\s*2px solid var\(--accent\)/);
+  });
+});

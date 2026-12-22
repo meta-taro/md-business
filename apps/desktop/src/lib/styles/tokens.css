@@ -198,4 +198,21 @@
     --dur-base: 1ms;
     --dur-slow: 1ms;
   }
+
+  /* 部品ごとに秒数を直書きした遷移・動きもあるので、要素ごとまとめて止める */
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── §4.4 アクセシビリティ：フォーカス表示 ───────────────────── */
+/* 個別の見た目を持たない要素の既定。詳細度 0 なので部品側の :focus-visible が勝つ */
+:where(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
