@@ -1389,7 +1389,7 @@
 
   .ask-go {
     border-color: var(--accent-border, var(--border-strong));
-    color: var(--accent-fg, var(--text-primary));
+    color: var(--text-primary);
   }
 
   .tree {

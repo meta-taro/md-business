@@ -44,7 +44,7 @@
   --success-bg: #e7f6ec;
   --success-fg: #1a7f42;
   --warning-bg: #fdf3e2;
-  --warning-fg: #9a6a00;
+  --warning-fg: #8a5f00;
   --neutral-bg: #f0f0f3;
   --neutral-fg: #63636e;
   --danger-bg: #fcebec;
@@ -161,7 +161,7 @@
   --text-primary: #f4f4f6;
   --text-secondary: #a0a0ab;
   --text-tertiary: #878792;
-  --text-on-accent: #ffffff;
+  --text-on-accent: #0f0f13;
 
   /* §2.3 セマンティック */
   --success-bg: #12291b;

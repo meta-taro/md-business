@@ -414,7 +414,7 @@
 
   .btn.primary {
     background: var(--accent);
-    color: var(--accent-on, #ffffff);
+    color: var(--text-on-accent);
   }
 
   .btn.primary:hover {
