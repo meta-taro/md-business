@@ -668,6 +668,8 @@
                  行の余白（--depth）は同じものを使う。 -->
             <div class="row renaming" style="--depth: {row.depth}">
               <span class="caret spacer" aria-hidden="true"></span>
+              <!-- 入力欄は利用者が「名前を変える」を選んだ直後にだけ出る。フォーカスが飛ぶのは
+                   その操作の結果なので、読み上げの利用者が置いていかれることはない。 -->
               <!-- svelte-ignore a11y_autofocus -->
               <input
                 class="rename-input"
