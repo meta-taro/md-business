@@ -1,8 +1,8 @@
 /**
- * 書き込みの注記から英単語を拾う — 単語帳へ送るための純粋な層。
+ * 辞典とのつなぎ — 注記から英単語を拾う口と、本文の語に見出し語の印を付ける口。
  * -----------------------------------------------------------------------------
- * 変化形をまとめるのは辞典側の仕事なので、ここでは書かれた形のまま拾う。
- * 見出し語との結び付けも持たない（送った先で引く）。
+ * 変化形をまとめるのは辞典側の仕事なので、ここでは英語の処理をしない。
+ * 拾う側は書かれた形のまま返し、印を付ける側は辞典が渡した表を引くだけにする。
  */
 
 import type { InkStroke } from './ink.js';
@@ -23,4 +23,30 @@ export function inkNoteWords(strokes: readonly InkStroke[]): string[] {
     }
   }
   return words;
+}
+
+/** 読む画面で語に付ける印。`start`〜`end` は本文の文字位置（end は含まない）。 */
+export interface LemmaMark {
+  start: number;
+  end: number;
+  word: string;
+  lemma: string;
+}
+
+/**
+ * 辞典側から受け取った「語 → 見出し語」の表で、本文の語に印を付ける。
+ * 表は変化形までまとめてある前提なので、ここでは英語の処理をせず、小文字にして引くだけ。
+ */
+export function lemmaMarks(text: string, table: Readonly<Record<string, string>>): LemmaMark[] {
+  const lookup = new Map<string, string>();
+  for (const [word, lemma] of Object.entries(table)) {
+    if (lemma) lookup.set(word.toLowerCase(), lemma);
+  }
+  const marks: LemmaMark[] = [];
+  for (const m of text.matchAll(WORD)) {
+    const lemma = lookup.get(m[0].toLowerCase());
+    if (lemma === undefined) continue;
+    marks.push({ start: m.index, end: m.index + m[0].length, word: m[0], lemma });
+  }
+  return marks;
 }
