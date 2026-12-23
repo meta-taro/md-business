@@ -25,9 +25,10 @@ import {
   type FlowSummary,
   type ProtocolStat,
 } from './pcap.js';
+import { PCAP_VIEWS, parsePcapView, pcapViewArgs, type PcapRow, type PcapView } from './pcapViews.js';
 import type { DocumentStore } from './store.js';
 import type { ToolError } from './tools.js';
-import { detectWireshark, type WiresharkExecResult, type WiresharkPlatform } from './wireshark.js';
+import { detectWireshark, type WiresharkExecResult, type WiresharkFound, type WiresharkPlatform } from './wireshark.js';
 import { safeRelativePath } from './workspacePath.js';
 
 export interface PcapExecResult extends WiresharkExecResult {
@@ -79,6 +80,26 @@ export interface ReadPcapOk {
   masked: MaskCounts;
 }
 
+export interface ReadPcapViewInput extends ReadPcapInput {
+  view: PcapView;
+}
+
+export interface ReadPcapViewOk {
+  ok: true;
+  path: string;
+  sha256: string;
+  view: PcapView;
+  filter: string | null;
+  tshark: { version: string; verified: boolean };
+  /** 記録の順。上限で切ってある。 */
+  rows: PcapRow[];
+  /** 切る前の件数。 */
+  count: number;
+  truncated: boolean;
+  notes: string[];
+  masked: MaskCounts;
+}
+
 const defaultExec: PcapExec = (file, args) =>
   new Promise((resolve) => {
     execFile(
@@ -126,12 +147,22 @@ function failure(tool: string, r: PcapExecResult, real: string, relativePath: st
   return { ok: false, error: `${relativePath} を ${tool} で読めませんでした: ${detail}` };
 }
 
-/** ワークスペースの PCAP / PCAPNG を概況にする。 */
-export async function readPcap(
+interface Prepared {
+  relative: string;
+  real: string;
+  limit: number;
+  filter: string | null;
+  exec: PcapExec;
+  tshark: WiresharkFound;
+  capinfos: WiresharkFound;
+}
+
+/** 概況・抽出に共通の下ごしらえ（入力の確かめ・道具の検出）。 */
+async function prepare(
   store: DocumentStore,
   input: ReadPcapInput,
   deps: ReadPcapDeps,
-): Promise<ReadPcapOk | ToolError> {
+): Promise<Prepared | ToolError> {
   const safe = safeRelativePath(input.path);
   if (!safe.ok) return { ok: false, error: safe.reason };
   const limit = input.limit ?? READ_PCAP_DEFAULT_LIMIT;
@@ -155,40 +186,100 @@ export async function readPcap(
   if (!detected.ok || detected.tshark === null || detected.capinfos === null) {
     return { ok: false, error: detected.guide ?? '' };
   }
+  return {
+    relative: safe.relative,
+    real,
+    limit,
+    filter: input.filter?.trim() || null,
+    exec,
+    tshark: detected.tshark,
+    capinfos: detected.capinfos,
+  };
+}
 
-  const sha256 = await sha256Of(real);
-  const filter = input.filter?.trim() || null;
-  const filterArg = filter ?? undefined;
-
-  const info = await exec(detected.capinfos.path, [...CAPINFOS_ARGS, real]);
-  if (!info.ok) return failure('capinfos', info, real, safe.relative);
-  const capture = parseCapinfosTable(info.stdout);
-  if (capture === null) {
-    return { ok: false, error: `${safe.relative} を capinfos で読めませんでした（キャプチャファイルではない可能性があります）。` };
-  }
-
-  const phs = await exec(detected.tshark.path, protocolHierarchyArgs(real, filterArg));
-  if (!phs.ok) return failure('tshark', phs, real, safe.relative);
-  const fields = await exec(detected.tshark.path, flowFieldsArgs(real, filterArg));
-  if (!fields.ok) return failure('tshark', fields, real, safe.relative);
-
-  const version = detected.tshark.version;
+function versionNotes(version: string): { verified: boolean; notes: string[] } {
   const verified = isVerifiedWiresharkVersion(version);
   const notes = [HTTPS_NOTE];
   if (!verified) {
     notes.push(`tshark ${version} は出力の形を確かめていない版です。数が合わないときは 3 系か 4 系で読み直してください。`);
   }
+  return { verified, notes };
+}
 
+/** ワークスペースの PCAP / PCAPNG を概況にする。 */
+export async function readPcap(
+  store: DocumentStore,
+  input: ReadPcapInput,
+  deps: ReadPcapDeps,
+): Promise<ReadPcapOk | ToolError> {
+  const p = await prepare(store, input, deps);
+  if ('ok' in p) return p;
+
+  const sha256 = await sha256Of(p.real);
+  const filterArg = p.filter ?? undefined;
+
+  const info = await p.exec(p.capinfos.path, [...CAPINFOS_ARGS, p.real]);
+  if (!info.ok) return failure('capinfos', info, p.real, p.relative);
+  const capture = parseCapinfosTable(info.stdout);
+  if (capture === null) {
+    return { ok: false, error: `${p.relative} を capinfos で読めませんでした（キャプチャファイルではない可能性があります）。` };
+  }
+
+  const phs = await p.exec(p.tshark.path, protocolHierarchyArgs(p.real, filterArg));
+  if (!phs.ok) return failure('tshark', phs, p.real, p.relative);
+  const fields = await p.exec(p.tshark.path, flowFieldsArgs(p.real, filterArg));
+  if (!fields.ok) return failure('tshark', fields, p.real, p.relative);
+
+  const version = p.tshark.version;
+  const { verified, notes } = versionNotes(version);
   const masked: MaskCounts = {};
   return {
     ok: true,
-    path: safe.relative,
+    path: p.relative,
     sha256,
-    filter: mask(filter, masked),
+    filter: mask(p.filter, masked),
     tshark: { version, verified },
     capture,
     protocols: parseProtocolHierarchy(phs.stdout),
-    flows: mask(summarizeFlows(fields.stdout, limit), masked),
+    flows: mask(summarizeFlows(fields.stdout, p.limit), masked),
+    notes,
+    masked,
+  };
+}
+
+/**
+ * HTTP / DNS / TLS / TCP の観点で、当たるパケットを 1 行ずつ抜き出す。
+ * 概況の集計は走らせず、tshark の抽出 1 回で済ませる。
+ */
+export async function readPcapView(
+  store: DocumentStore,
+  input: ReadPcapViewInput,
+  deps: ReadPcapDeps,
+): Promise<ReadPcapViewOk | ToolError> {
+  if (!Object.hasOwn(PCAP_VIEWS, input.view)) {
+    return { ok: false, error: `view は ${Object.keys(PCAP_VIEWS).join(' / ')} のどれかで指定してください: ${String(input.view)}` };
+  }
+  const p = await prepare(store, input, deps);
+  if ('ok' in p) return p;
+
+  const sha256 = await sha256Of(p.real);
+  const out = await p.exec(p.tshark.path, pcapViewArgs(input.view, p.real, p.filter ?? undefined));
+  if (!out.ok) return failure('tshark', out, p.real, p.relative);
+
+  const version = p.tshark.version;
+  const { verified, notes } = versionNotes(version);
+  const extracted = parsePcapView(input.view, out.stdout, p.limit);
+  const masked: MaskCounts = {};
+  return {
+    ok: true,
+    path: p.relative,
+    sha256,
+    view: input.view,
+    filter: mask(p.filter, masked),
+    tshark: { version, verified },
+    rows: mask(extracted.rows, masked),
+    count: extracted.count,
+    truncated: extracted.truncated,
     notes,
     masked,
   };
