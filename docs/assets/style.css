@@ -6,6 +6,9 @@
   --line: #d0d7de;
   --bg: #ffffff;
   --bg-soft: #f6f8fa;
+  /* 見出し部の地。白い字を薄くして載せるので、ブランド色より一段濃くして 4.5:1 を保つ。 */
+  --hero-top: #1557b0;
+  --hero-bottom: #0f4a96;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -17,7 +20,7 @@ body {
   line-height: 1.6;
 }
 header.hero {
-  background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
+  background: linear-gradient(180deg, var(--hero-top) 0%, var(--hero-bottom) 100%);
   color: #fff;
   padding: 64px 24px 56px;
   text-align: center;
@@ -199,9 +202,9 @@ th { background: var(--bg-soft); font-weight: 600; }
   font-size: 0.85rem;
 }
 /* いま見ているほうは押せない文字で出す（押してから気づく状態を作らない）。 */
-.hero .lang span { opacity: 0.65; }
+.hero .lang span { opacity: 0.8; }
 .hero .lang a { color: #fff; opacity: 0.95; }
-.hero h1 .quiet { opacity: 0.72; }
+.hero h1 .quiet { opacity: 0.8; }
 /* 濃い面の上なので、共通の `code`（淡い地色 + 濃い字）のままだと字が消える。 */
 .hero code { background: rgba(255,255,255,0.18); color: #fff; }
 .hero .actions .note {
@@ -260,3 +263,17 @@ section p.note { color: var(--muted); font-size: 0.9rem; }
 .faq dt { font-weight: 600; margin-top: 20px; }
 .faq dt:first-child { margin-top: 0; }
 .faq dd { margin: 6px 0 0; color: var(--muted); }
+
+/* キー操作で移った先を見せる。濃い地の見出し部では白い輪郭にする。 */
+:focus-visible { outline: 2px solid var(--brand-dark); outline-offset: 2px; }
+.hero :focus-visible { outline-color: #fff; }
+
+/* 動きを減らす設定では、遷移とスクロールの動きを止める。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

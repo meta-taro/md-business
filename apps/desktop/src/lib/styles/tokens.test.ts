@@ -5,7 +5,8 @@
  * ビルドは通ってしまう。ここでは「実際に壊れた書き方」だけを機械的に止める。
  */
 
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -122,5 +123,48 @@ describe('文字色のコントラスト', () => {
         }
       }
     });
+
+    it(`${selector} のアクセント色と状態色も 4.5:1 以上`, () => {
+      const tokens = { ...Object.fromEntries(tokensOf(':root')), ...Object.fromEntries(tokensOf(selector)) };
+      for (const bg of BACKGROUNDS) {
+        expect(contrast(tokens['--accent'], tokens[bg]), `--accent on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const fill of ['--accent', '--accent-hover', '--accent-active']) {
+        const ratio = contrast(tokens['--text-on-accent'], tokens[fill]);
+        expect(ratio, `--text-on-accent on ${fill}`).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const state of ['success', 'warning', 'danger', 'info']) {
+        const ratio = contrast(tokens[`--${state}-fg`], tokens[`--${state}-bg`]);
+        expect(ratio, `--${state}-fg on --${state}-bg`).toBeGreaterThanOrEqual(4.5);
+      }
+    });
   }
+
+  it('アクセント色の地に載せる字は、テーマごとに決めた 1 つの色を使う', () => {
+    const root = fileURLToPath(new URL('../../', import.meta.url));
+    const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.svelte'));
+    expect(files.length).toBeGreaterThan(0);
+    const strays = files.filter((f) => /var\(--accent-(fg|contrast|on)\b/.test(readFileSync(join(root, f), 'utf8')));
+    expect(strays).toEqual([]);
+  });
+});
+
+describe('動きを減らす設定とフォーカス表示', () => {
+  const css = read('./tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const reduced = css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
+
+  // 部品ごとに 120ms などを直書きした動きがある。トークンを縮めるだけでは
+  // それらが残るので、全要素の遷移と動きをまとめて止める。
+  it('動きを減らす設定では、トークンを使わない遷移と動きも止める', () => {
+    expect(reduced).toMatch(/transition-duration:\s*1ms\s*!important/);
+    expect(reduced).toMatch(/animation-duration:\s*1ms\s*!important/);
+    expect(reduced).toMatch(/animation-iteration-count:\s*1\s*!important/);
+  });
+
+  // 個別の見た目を持たない要素も、キーで移った先が見えるようにする。
+  // :where() で詳細度を 0 にし、部品側の :focus-visible を上書きしない。
+  it('キー操作のフォーカスに既定の輪郭を付け、部品側の指定を上書きしない', () => {
+    const rule = css.match(/:where\(:focus-visible\)\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(rule).toMatch(/outline:\s*2px solid var\(--accent\)/);
+  });
 });

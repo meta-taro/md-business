@@ -15,5 +15,6 @@ minimumReleaseAge: 1440
 # 読まなくなったため、両方に置いて版差で固定が外れないようにする。
 overrides:
   "@codemirror/language": ^6.12.4
+  cookie@0.6: ^0.7.2
   fast-uri: ^3.1.5
   ip-address: ^10.3.1

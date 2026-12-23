@@ -2,7 +2,7 @@
   color-scheme: light;
   --bg: #ffffff;
   --fg: #111827;
-  --muted: #6b7280;
+  --muted: #4b5563;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --border: #d1d5db;
@@ -86,6 +86,7 @@ body {
 }
 
 .mdb-dropzone:hover,
+.mdb-dropzone:focus-visible,
 .mdb-dropzone[data-active='true'] {
   border-color: var(--accent);
   background: #eff6ff;
@@ -200,4 +201,22 @@ body {
 }
 .mdb-popup__footer a:hover {
   text-decoration: underline;
+}
+
+/* 動きを減らす設定では、部品ごとに直書きした遷移もまとめて止める。 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* キー操作で移った先を見えるようにする。:where() で詳細度を 0 にし、部品側の指定を上書きしない。 */
+:where(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
