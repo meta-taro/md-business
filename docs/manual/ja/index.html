@@ -32,9 +32,11 @@
     font-size: 0.85em; background: var(--bg-soft); border: 1px solid var(--line);
     border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; white-space: nowrap;
   }
+  @media (max-width: 30rem) { kbd { white-space: normal; } }
 </style>
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 
 <header class="doc-header">
   <div class="crumbs"><a href="../../">md-business</a> / 操作マニュアル</div>
@@ -43,7 +45,7 @@
   <div class="langbar"><a href="../">English</a><span class="sep">·</span><span class="current">日本語</span></div>
 </header>
 
-<main class="doc">
+<main id="content" class="doc">
 
 <section class="toc">
   <strong>目次</strong>
@@ -373,7 +375,7 @@
       <strong>「接続設定を写す」</strong>を押し、クリップボードに入った JSON をそのクライアントの MCP 設定へ貼ります。</li>
   </ul>
   <p>置かれる・写される内容は次の形です。</p>
-  <pre><code>{
+  <pre tabindex="0"><code>{
   "mcpServers": {
     "md-business": {
       "type": "http",
@@ -541,7 +543,7 @@
 
 <footer>
   &copy; meta-taro · MIT License · <a href="https://github.com/meta-taro/md-business">github.com/meta-taro/md-business</a>
-  <p class="site-analytics">このサイトは訪問の数を知るために Google アナリティクス（Cookie を使います）を使っています。止めるにはブラウザで Cookie を拒否するか、<a href="https://tools.google.com/dlpage/gaoptout">Google アナリティクス オプトアウト アドオン</a>を入れてください。<a href="../../privacy/#site-analytics">詳しく</a></p>
+  <p class="site-analytics">このサイトは訪問の数を知るために Google アナリティクス（Cookie を使います）を使っています。止めるにはブラウザで Cookie を拒否するか、<a href="https://tools.google.com/dlpage/gaoptout">Google アナリティクス オプトアウト アドオン</a>を入れてください。<a href="../../privacy/#site-analytics">解析と Cookie について詳しく</a></p>
 </footer>
 
 </body>

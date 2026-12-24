@@ -32,9 +32,11 @@
     font-size: 0.85em; background: var(--bg-soft); border: 1px solid var(--line);
     border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; white-space: nowrap;
   }
+  @media (max-width: 30rem) { kbd { white-space: normal; } }
 </style>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 
 <header class="doc-header">
   <div class="crumbs"><a href="../">md-business</a> / User guide</div>
@@ -43,7 +45,7 @@
   <div class="langbar"><span class="current">English</span><span class="sep">·</span><a href="ja/">日本語</a></div>
 </header>
 
-<main class="doc">
+<main id="content" class="doc">
 
 <section class="toc">
   <strong>Contents</strong>
@@ -387,7 +389,7 @@
       <strong>Copy client settings</strong> and paste the JSON from the clipboard into that client's MCP settings.</li>
   </ul>
   <p>The settings look like this.</p>
-  <pre><code>{
+  <pre tabindex="0"><code>{
   "mcpServers": {
     "md-business": {
       "type": "http",
@@ -561,7 +563,7 @@
 
 <footer>
   &copy; meta-taro · MIT License · <a href="https://github.com/meta-taro/md-business">github.com/meta-taro/md-business</a>
-  <p class="site-analytics">This site uses Google Analytics, which sets cookies, to count visits. To opt out, block cookies in your browser or install the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out add-on</a>. <a href="../privacy/#site-analytics">Details</a></p>
+  <p class="site-analytics">This site uses Google Analytics, which sets cookies, to count visits. To opt out, block cookies in your browser or install the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out add-on</a>. <a href="../privacy/#site-analytics">More about analytics and cookies</a></p>
 </footer>
 
 </body>
