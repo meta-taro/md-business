@@ -13,7 +13,7 @@
 
 > [English](./README.md) | **日本語**
 
-> Markdown を真の正本（source of truth）として扱う、AI ネイティブな業務文書フレームワーク。
+> AI が開ける業務文書 — Markdown を真の正本（source of truth）として扱う。
 
 **md-business** は、業務文書を Markdown ファイルとして管理するためのオープンソースフレームワークです。frontmatter による構造化メタデータ、JSON Schema によるバリデーション、Git による履歴管理、そして人間向けの各種ビューワーを備えています。
 

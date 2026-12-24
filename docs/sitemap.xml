@@ -1,15 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://meta-taro.github.io/md-business/</loc></url>
-  <url><loc>https://meta-taro.github.io/md-business/ja/</loc></url>
-  <url><loc>https://meta-taro.github.io/md-business/download/</loc></url>
-  <url><loc>https://meta-taro.github.io/md-business/download/archive/</loc></url>
-  <url><loc>https://meta-taro.github.io/md-business/manual/</loc></url>
-  <url><loc>https://meta-taro.github.io/md-business/manual/ja/</loc></url>
-  <url><loc>https://meta-taro.github.io/md-business/roadmap/</loc></url>
-  <url><loc>https://meta-taro.github.io/md-business/cases/</loc></url>
-  <url><loc>https://meta-taro.github.io/md-business/cases/web-form-failure/</loc></url>
-  <url><loc>https://meta-taro.github.io/md-business/cases/spec-sheet-gap/</loc></url>
-  <url><loc>https://meta-taro.github.io/md-business/privacy/</loc></url>
-  <url><loc>https://meta-taro.github.io/md-business/license/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://meta-taro.github.io/md-business/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://meta-taro.github.io/md-business/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/"/>
+  </url>
+  <url>
+    <loc>https://meta-taro.github.io/md-business/ja/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://meta-taro.github.io/md-business/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/"/>
+  </url>
+  <url>
+    <loc>https://meta-taro.github.io/md-business/download/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/download/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/download/"/>
+  </url>
+  <url>
+    <loc>https://meta-taro.github.io/md-business/download/archive/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/download/archive/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/download/archive/"/>
+  </url>
+  <url>
+    <loc>https://meta-taro.github.io/md-business/manual/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://meta-taro.github.io/md-business/manual/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/manual/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/manual/"/>
+  </url>
+  <url>
+    <loc>https://meta-taro.github.io/md-business/manual/ja/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://meta-taro.github.io/md-business/manual/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/manual/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/manual/"/>
+  </url>
+  <url>
+    <loc>https://meta-taro.github.io/md-business/roadmap/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/roadmap/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/roadmap/"/>
+  </url>
+  <url>
+    <loc>https://meta-taro.github.io/md-business/cases/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/cases/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/cases/"/>
+  </url>
+  <url>
+    <loc>https://meta-taro.github.io/md-business/cases/web-form-failure/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/cases/web-form-failure/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/cases/web-form-failure/"/>
+  </url>
+  <url>
+    <loc>https://meta-taro.github.io/md-business/cases/spec-sheet-gap/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/cases/spec-sheet-gap/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/cases/spec-sheet-gap/"/>
+  </url>
+  <url>
+    <loc>https://meta-taro.github.io/md-business/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/privacy/"/>
+  </url>
+  <url>
+    <loc>https://meta-taro.github.io/md-business/license/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://meta-taro.github.io/md-business/license/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/license/"/>
+  </url>
 </urlset>
