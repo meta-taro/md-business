@@ -19,6 +19,8 @@
   import { previewZoom } from '$lib/preview/previewZoomState.svelte';
   import { bookMode } from '$lib/preview/bookModeState.svelte';
   import { attachBookReader, type BookReader } from '$lib/preview/bookReader';
+  import type { LemmaMarkLayer } from '$lib/preview/lemmaMarkLayer';
+  import { parseLemmaTable } from '$lib/preview/lemmaTable';
   import type { BookInkOptions } from '$lib/preview/bookInk';
   import {
     frameWidth,
@@ -341,6 +343,8 @@
   let lastBookPage = 0;
 
   function syncBookReader(): void {
+    lemmaLayer?.detach();
+    lemmaLayer = null;
     bookReader?.destroy();
     bookReader = null;
     const doc = viewerFrame?.contentDocument;
@@ -351,6 +355,34 @@
       hint: t('page.bookHint'),
       onPage: (state) => (lastBookPage = state.page),
       ink: bookInkOptions(),
+    });
+    void attachLemmas(doc, bookReader);
+  }
+
+  // 辞典とのつなぎ。フォルダの .md-business/lemmas.json（語 → 見出し語）があれば、本文の語に印を付け、
+  // 押された語を .md-business/lemma-picks.jsonl へ 1 行ずつ足す（辞典側がそこから拾う）。
+  // 表が無いフォルダでは何もしない。印を付ける処理は core を使うので、表があるときだけ読み込む。
+  let lemmaLayer: LemmaMarkLayer | null = null;
+
+  async function attachLemmas(doc: Document, reader: BookReader): Promise<void> {
+    const root = workspace.root;
+    const docRelPath = workspace.activePath;
+    if (root === null || docRelPath === null) return;
+    let table: Record<string, string>;
+    try {
+      const raw = await invoke<string | null>('read_lemmas', { root });
+      if (raw === null) return;
+      table = parseLemmaTable(raw);
+    } catch {
+      return;
+    }
+    if (Object.keys(table).length === 0) return;
+    const { attachLemmaMarks } = await import('$lib/preview/lemmaMarkLayer');
+    // 読み込みを待つ間に文書が組み直されていたら、古い文書へは付けない。
+    if (bookReader !== reader || viewerFrame?.contentDocument !== doc) return;
+    lemmaLayer = attachLemmaMarks(doc.body, table, ({ lemma, word }) => {
+      const line = JSON.stringify({ lemma, word, doc: docRelPath, at: new Date().toISOString() });
+      void invoke('append_lemma_pick', { root, line }).catch(() => {});
     });
   }
 

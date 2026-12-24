@@ -101,6 +101,15 @@ describe('attachBookReader', () => {
     expect(reader.state().page).toBe(0);
   });
 
+  it('ボタンの役を持つ要素（語の印など）を押してもめくらない', () => {
+    reader = attachBookReader(document, { zoom: 1 });
+    const mark = document.createElement('span');
+    mark.setAttribute('role', 'button');
+    document.querySelector('p')!.append(mark);
+    mark.dispatchEvent(new MouseEvent('click', { clientX: 1200, bubbles: true }));
+    expect(reader.state().page).toBe(0);
+  });
+
   it('ホイールは間を空けて 1 回 1 めくり', () => {
     reader = attachBookReader(document, { zoom: 1 });
     window.dispatchEvent(

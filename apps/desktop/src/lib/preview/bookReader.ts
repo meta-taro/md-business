@@ -84,7 +84,7 @@ const SWIPE_MIN_PX = 50;
 
 /** 押してもめくらない所。押した物そのものの役目を優先する。 */
 const INTERACTIVE =
-  'a, button, input, textarea, select, summary, details, label, [contenteditable]';
+  'a, button, input, textarea, select, summary, details, label, [contenteditable], [role="button"]';
 
 export function attachBookReader(
   doc: Document,

@@ -188,6 +188,11 @@ html.mdb-book .mdb-sheet-fit > svg.mdb-ink {
 html.mdb-book.mdb-inking .mdb-sheet-fit > svg.mdb-ink {
   pointer-events: auto; touch-action: none; cursor: crosshair;
 }
+html.mdb-book .mdb-lemma {
+  text-decoration: underline dotted; text-decoration-color: rgba(128,128,128,.6);
+  text-underline-offset: 3px; cursor: pointer; border-radius: 2px;
+}
+html.mdb-book .mdb-lemma:hover, html.mdb-book .mdb-lemma:focus-visible { background: rgba(128,128,128,.16); outline: none; }
 html.mdb-book svg.mdb-ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 html.mdb-book svg.mdb-ink path.mdb-ink-highlighter { opacity: .4; mix-blend-mode: multiply; }
 html.mdb-book .mdb-ink-bar {
