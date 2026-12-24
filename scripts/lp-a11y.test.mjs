@@ -183,3 +183,10 @@ test('キーの表記は、狭い画面では語の切れ目で折り返せる',
     assert.match(html, /@media\s*\(max-width:[^)]+\)\s*\{\s*kbd\s*\{\s*white-space:\s*normal/, name);
   }
 });
+
+test('言語の切り替えリンクは、色だけでなく下線でも見分けられる', () => {
+  // 「English · 日本語」の並びで、今のページと行き先の差が色だけになる。
+  for (const { name, html } of indexPages) {
+    assert.doesNotMatch(html, /\.langbar a\s*\{[^}]*text-decoration:\s*none/, name);
+  }
+});
