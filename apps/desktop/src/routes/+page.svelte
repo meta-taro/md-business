@@ -381,7 +381,7 @@
     // 読み込みを待つ間に文書が組み直されていたら、古い文書へは付けない。
     if (bookReader !== reader || viewerFrame?.contentDocument !== doc) return;
     lemmaLayer = attachLemmaMarks(doc.body, table, ({ lemma, word }) => {
-      const line = JSON.stringify({ lemma, word, doc: docRelPath, at: new Date().toISOString() });
+      const line = JSON.stringify({ lemma, word, from: 'mark', doc: docRelPath, at: new Date().toISOString() });
       void invoke('append_lemma_pick', { root, line }).catch(() => {});
     });
   }
@@ -402,6 +402,7 @@
         highlighter: t('page.inkHighlighter'),
         eraser: t('page.inkEraser'),
         keep: t('page.inkKeep'),
+        words: t('page.inkWords'),
       },
       // 残すを押したら、ページの線を段落に結び付けて本文の末尾へ書き足す（.md だけで持ち運べるように）。
       // 書き出しは core を使うので、起動時に載せず押したときに読み込む。
@@ -411,6 +412,20 @@
         if (next === workspace.source) return;
         workspace.setSource(next);
         debouncedSource = next;
+      },
+      // 本文に残した注記の英単語を、語の印を押したときと同じ置き場へ 1 語 1 行で足す（辞典側が拾う）。
+      sendWords: async () => {
+        const { noteWordPicks } = await import('$lib/preview/noteWordPicks');
+        const lines = noteWordPicks(workspace.source, docRelPath, new Date().toISOString());
+        if (lines.length === 0) {
+          workspace.reportError(t('page.inkWordsNone'));
+          return;
+        }
+        try {
+          for (const line of lines) await invoke('append_lemma_pick', { root, line });
+        } catch (e) {
+          workspace.reportError(String(e));
+        }
       },
       // 部屋を選んでいれば、書いている線を同じ部屋・文書の相手へ流し、相手の線を重ねる。
       share: presence

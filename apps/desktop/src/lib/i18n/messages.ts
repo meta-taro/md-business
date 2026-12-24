@@ -474,6 +474,8 @@ export interface Messages {
   'page.inkHighlighter': string;
   'page.inkEraser': string;
   'page.inkKeep': string;
+  'page.inkWords': string;
+  'page.inkWordsNone': string;
   'page.previewScrollTitle': string;
   'page.previewBookBtn': string;
   'page.previewScrollBtn': string;
@@ -1210,6 +1212,8 @@ const en: Messages = {
   'page.inkHighlighter': 'Highlighter',
   'page.inkEraser': 'Eraser',
   'page.inkKeep': 'Keep in document',
+  'page.inkWords': 'Send note words to the word list',
+  'page.inkWordsNone': 'No English words in the notes kept in this document.',
   'page.previewScrollTitle': 'Back to the scrolling view',
   'page.previewBookBtn': '📖 Book',
   'page.previewScrollBtn': '↕ Scroll',
@@ -1941,6 +1945,8 @@ const ja: Messages = {
   'page.inkHighlighter': '蛍光ペン',
   'page.inkEraser': '消しゴム',
   'page.inkKeep': '本文へ残す',
+  'page.inkWords': '注記の英単語を単語帳へ送る',
+  'page.inkWordsNone': 'この文書に残した注記に英単語がありません。',
   'page.previewScrollTitle': '縦に流れる表示へ戻す',
   'page.previewBookBtn': '📖 本',
   'page.previewScrollBtn': '↕ 縦',
@@ -2661,6 +2667,8 @@ const zh: Messages = {
   'page.inkHighlighter': '荧光笔',
   'page.inkEraser': '橡皮擦',
   'page.inkKeep': '保存到文档',
+  'page.inkWords': '将批注中的英文单词发送到单词本',
+  'page.inkWordsNone': '此文档保存的批注中没有英文单词。',
   'page.previewScrollTitle': '回到纵向滚动显示',
   'page.previewBookBtn': '📖 书本',
   'page.previewScrollBtn': '↕ 滚动',
@@ -3384,6 +3392,8 @@ const ko: Messages = {
   'page.inkHighlighter': '형광펜',
   'page.inkEraser': '지우개',
   'page.inkKeep': '문서에 남기기',
+  'page.inkWords': '메모의 영어 단어를 단어장으로 보내기',
+  'page.inkWordsNone': '이 문서에 남긴 메모에 영어 단어가 없습니다.',
   'page.previewScrollTitle': '세로 스크롤 보기로 돌아가기',
   'page.previewBookBtn': '📖 책',
   'page.previewScrollBtn': '↕ 스크롤',

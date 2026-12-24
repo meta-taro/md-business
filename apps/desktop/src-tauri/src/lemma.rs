@@ -2,7 +2,7 @@
 //!
 //! どちらもルート直下の `.md-business/` に置く。外のサービスへは何も送らない。
 //! - 表: `.md-business/lemmas.json`（`{ "語": "見出し語" }`）。辞典側が書き、ここでは読むだけ
-//! - 押された語: `.md-business/lemma-picks.jsonl`。押すたびに 1 行足し、辞典側が読む
+//! - 辞典へ渡す語: `.md-business/lemma-picks.jsonl`。印を押す・注記の語を送るたびに 1 行足し、辞典側が読む
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
