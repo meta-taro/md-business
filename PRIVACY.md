@@ -1,6 +1,6 @@
 # プライバシーポリシー — md-business
 
-**最終更新日: 2026-06-29**
+**最終更新日: 2026-12-24**
 
 ## 対象プロダクト
 
@@ -107,6 +107,15 @@ GitHub PAT を設定せず、「GitHub に push」ボタンを押さない限り
 
 ---
 
+# このサイト（meta-taro.github.io/md-business）
+
+上の各プロダクトとは別に、紹介サイト（このページを含む `meta-taro.github.io/md-business/` 配下）にだけ当てはまります。
+
+- 訪問の数とどこから来たかを知るために、Google アナリティクスを使っています。Google アナリティクスは Cookie を使い、閲覧したページ・参照元・おおよその地域・端末の種類を Google へ送ります。
+- 送られたデータは Google の [プライバシーポリシー](https://policies.google.com/privacy) に従って扱われます。
+- 止めるには、ブラウザで Cookie を拒否するか、[Google アナリティクス オプトアウト アドオン](https://tools.google.com/dlpage/gaoptout) を入れてください。
+- デスクトップアプリ・Chrome 拡張・Google Workspace アドオンには、アクセス解析は入っていません。
+
 # 共通
 
 ## オープンソース
@@ -125,6 +134,7 @@ md-business シリーズの全ソースコードは MIT ライセンスのもと
 
 ## 改訂履歴
 
+- **2026-12-24** — 紹介サイトに Google アナリティクスを入れたことと、その止め方を追記。プロダクト側は変更なし。
 - **2026-06-29** — Google Workspace アドオン scope ダウングレード反映: `spreadsheets`（フル）→ `spreadsheets.currentonly` に変更。実装は元々アクティブシートのみアクセスする構造であったため、最小権限原則に整合させた。Sensitive スコープを 2 件 → 1 件（`script.external_request` のみ）に削減。`script.scriptapp` の manifest 残置記述は実体と乖離していたため削除（manifest には元々含まれていない）。
 - **2026-06-24** — Google Workspace アドオン v0.7.1 反映: 自動同期（onEdit installable trigger）を廃止し、サイドバーの「GitHub に push」ボタン押下時に commit する手動 push 方式へ移行。Sensitive スコープを 3 件 → 2 件（`spreadsheets` / `script.external_request`）に整理。`script.scriptapp` は manifest 残置のみ（次バージョンで削除予定）と明記。
 - **2026-06-22** — Google Workspace アドオン v0.7.0 反映: GitHub 自動同期機能の追加に伴い、Sensitive スコープ 3 件（`spreadsheets` / `script.external_request` / `script.scriptapp`）を明示。「外部送信なし」記述を撤回し、ユーザー自身の GitHub リポジトリへの送信仕様を追記。

@@ -2,7 +2,7 @@
   "name": "md-business",
   "version": "0.0.0",
   "private": true,
-  "description": "Markdown-first business document templates with specialized viewers across Docs Add-on, Chrome, VS Code, PWA, LIFF, GitHub Action.",
+  "description": "Business documents your AI agent can actually open: Markdown-first business document templates with specialized viewers across Docs Add-on, Chrome, VS Code, PWA, LIFF, GitHub Action.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -29,6 +29,7 @@
     "oss-guard:strict": "node scripts/oss-guard/check-tree.mjs --strict",
     "test:oss-guard": "node --test \"scripts/oss-guard/*.test.mjs\"",
     "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
+    "test:axe": "node scripts/lp-axe.mjs",
     "release:check": "node scripts/release-check.mjs",
     "prepare": "husky",
     "changeset": "changeset",
@@ -38,7 +39,9 @@
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.9",
+    "axe-core": "^4.14.1",
     "husky": "^9.1.7",
+    "puppeteer-core": "^26.3.0",
     "turbo": "^2.2.3",
     "typescript": "^5.6.3"
   },

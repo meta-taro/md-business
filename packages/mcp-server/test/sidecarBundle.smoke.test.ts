@@ -70,7 +70,9 @@ function run(args: string[], timeoutMs = 30_000): Promise<{ code: number | null;
   });
 }
 
-describe('サイドカーのバンドル', () => {
+// 子プロセスの起動を待つので、テストの上限を中の待ち時間（run の 30 秒）に揃える。
+// 既定の 5 秒だと、全パッケージを並べて回したときに起動が間に合わず落ちる。
+describe('サイドカーのバンドル', { timeout: 30_000 }, () => {
   let workspace: string;
   let other: string;
   let child: ChildProcessWithoutNullStreams;
@@ -122,7 +124,7 @@ describe('サイドカーのバンドル', () => {
  * 利用者の手元にあるのは、この 1 ファイル（アプリに同梱されたもの）だけ。
  * 接続できないときに確かめられるのもここなので、待ち受けに入らない指定を通しておく。
  */
-describe('サイドカーのバンドル — 手元で確かめる', () => {
+describe('サイドカーのバンドル — 手元で確かめる', { timeout: 30_000 }, () => {
   let workspace: string;
 
   beforeAll(async () => {

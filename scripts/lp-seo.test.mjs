@@ -115,3 +115,36 @@ test('事例のページが 2 本あり、どれも使うもの・見つかる�
     for (const label of ['使うもの', '見つかるもの', '直し方']) assert.ok(body.includes(label), `${slug} に ${label} が無い`);
   }
 });
+
+const GA_ID = 'G-NQTG8SG4W4';
+const SC_META =
+  '<meta name="google-site-verification" content="rkE2Mg0ghcZ-H_UVv6_2hvQBgS3XpRj09SdzxDdAQlQ" />';
+
+function head(html) {
+  return html.slice(0, html.indexOf('</head>'));
+}
+
+test('どのページも head で Google アナリティクスを読み、測定 ID は 1 つだけ', () => {
+  for (const file of htmlPages()) {
+    const h = head(readFileSync(file, 'utf8'));
+    assert.ok(h.includes(`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`), file);
+    assert.ok(h.includes(`gtag('config', '${GA_ID}')`), file);
+    assert.equal([...h.matchAll(/G-[A-Z0-9]{6,}/g)].filter((m) => m[0] !== GA_ID).length, 0, file);
+  }
+});
+
+test('Search Console の確認タグはトップの head にある', () => {
+  assert.ok(head(readFileSync(join(DOCS, 'index.html'), 'utf8')).includes(SC_META));
+});
+
+test('どのページも、アクセス解析と Cookie を使うことと止め方をフッターに書き、プライバシーのページへ辿れる', () => {
+  for (const file of htmlPages()) {
+    const html = readFileSync(file, 'utf8');
+    const footer = html.slice(html.lastIndexOf('<footer'));
+    assert.match(footer, /Google (Analytics|アナリティクス)/, file);
+    assert.match(footer, /cookie/i, file);
+    assert.match(footer, /tools\.google\.com\/dlpage\/gaoptout/, file);
+    assert.match(footer, /privacy\/#site-analytics/, file);
+  }
+  assert.match(readFileSync(join(DOCS, 'privacy', 'index.html'), 'utf8'), /id="site-analytics"/);
+});

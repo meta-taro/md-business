@@ -3,23 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NQTG8SG4W4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-NQTG8SG4W4');
+</script>
 <title>プライバシーポリシー — md-business</title>
 <meta name="description" content="md-business Chrome 拡張機能および Google Workspace アドオンのプライバシーポリシー。データ収集なし、第三者送信なし、オープンソース MIT。">
 <link rel="canonical" href="https://meta-taro.github.io/md-business/privacy/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="sitemap" type="application/xml" href="https://meta-taro.github.io/md-business/sitemap.xml">
+<link rel="alternate" type="text/markdown" href="https://meta-taro.github.io/md-business/llms.txt" title="llms.txt">
+<link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/privacy/">
+<link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/privacy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="md-business">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://meta-taro.github.io/md-business/privacy/">
+<meta property="og:title" content="プライバシーポリシー — md-business">
+<meta property="og:description" content="md-business Chrome 拡張機能および Google Workspace アドオンのプライバシーポリシー。データ収集なし、第三者送信なし、オープンソース MIT。">
+<meta property="og:image" content="https://meta-taro.github.io/md-business/og/privacy.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="「プライバシーポリシー」と書かれた md-business のカード">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="プライバシーポリシー — md-business">
+<meta name="twitter:description" content="md-business Chrome 拡張機能および Google Workspace アドオンのプライバシーポリシー。データ収集なし、第三者送信なし、オープンソース MIT。">
+<meta name="twitter:image" content="https://meta-taro.github.io/md-business/og/privacy.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16.png">
 <link rel="apple-touch-icon" href="../assets/favicon-128.png">
 <link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "md-business", "item": "https://meta-taro.github.io/md-business/ja/" },
+    { "@type": "ListItem", "position": 2, "name": "プライバシーポリシー", "item": "https://meta-taro.github.io/md-business/privacy/" }
+  ]
+}
+</script>
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 
 <header class="doc-header">
   <div class="crumbs"><a href="../">md-business</a> / プライバシーポリシー</div>
   <h1>プライバシーポリシー — md-business</h1>
-  <div class="meta">最終更新日: 2026-06-29</div>
+  <div class="meta">最終更新日: 2026-12-24</div>
 </header>
 
-<main class="doc">
+<main id="content" class="doc">
 
 <section>
   <h2>対象プロダクト</h2>
@@ -161,6 +198,19 @@
 
 <hr>
 
+<section id="site-analytics">
+  <h2>このサイト（meta-taro.github.io/md-business）</h2>
+  <p>上の各プロダクトとは別に、紹介サイト（このページを含む <code>meta-taro.github.io/md-business/</code> 配下）にだけ当てはまります。</p>
+  <ul>
+    <li>訪問の数とどこから来たかを知るために、Google アナリティクスを使っています。Google アナリティクスは Cookie を使い、閲覧したページ・参照元・おおよその地域・端末の種類を Google へ送ります。</li>
+    <li>送られたデータは Google の <a href="https://policies.google.com/privacy">プライバシーポリシー</a> に従って扱われます。</li>
+    <li>止めるには、ブラウザで Cookie を拒否するか、<a href="https://tools.google.com/dlpage/gaoptout">Google アナリティクス オプトアウト アドオン</a> を入れてください。</li>
+    <li>デスクトップアプリ・Chrome 拡張・Google Workspace アドオンには、アクセス解析は入っていません。</li>
+  </ul>
+</section>
+
+<hr>
+
 <section>
   <h2>共通</h2>
 
@@ -175,6 +225,7 @@
 
   <h3>改訂履歴</h3>
   <ul>
+    <li><strong>2026-12-24</strong> — 紹介サイトに Google アナリティクスを入れたことと、その止め方を追記。プロダクト側は変更なし。</li>
     <li><strong>2026-06-29</strong> — Google Workspace アドオン scope ダウングレード反映: <code>spreadsheets</code>（フル）→ <code>spreadsheets.currentonly</code> に変更。実装は元々アクティブシートのみアクセスする構造であったため、最小権限原則に整合させた。Sensitive スコープを 2 件 → 1 件（<code>script.external_request</code> のみ）に削減。<code>script.scriptapp</code> の manifest 残置記述は実体と乖離していたため削除（manifest には元々含まれていない）。</li>
     <li><strong>2026-06-24</strong> — Google Workspace アドオン v0.7.1 反映: 自動同期（onEdit installable trigger）を廃止し、サイドバーの「GitHub に push」ボタン押下時に commit する手動 push 方式へ移行。Sensitive スコープを 3 件 → 2 件（<code>spreadsheets</code> / <code>script.external_request</code>）に整理。<code>script.scriptapp</code> は manifest 残置のみ（次バージョンで削除予定）と明記。</li>
     <li><strong>2026-06-22</strong> — Google Workspace アドオン v0.7.0 反映: GitHub 自動同期機能の追加に伴い、Sensitive スコープ 3 件（<code>spreadsheets</code> / <code>script.external_request</code> / <code>script.scriptapp</code>）を明示。「外部送信なし」記述を撤回し、ユーザー自身の GitHub リポジトリへの送信仕様を追記。</li>
@@ -191,6 +242,7 @@
 
 <footer>
   &copy; meta-taro · MIT License · <a href="https://github.com/meta-taro/md-business">github.com/meta-taro/md-business</a>
+  <p class="site-analytics">このサイトは訪問の数を知るために Google アナリティクス（Cookie を使います）を使っています。止めるにはブラウザで Cookie を拒否するか、<a href="https://tools.google.com/dlpage/gaoptout">Google アナリティクス オプトアウト アドオン</a>を入れてください。<a href="../privacy/#site-analytics">解析と Cookie について詳しく</a></p>
 </footer>
 
 </body>

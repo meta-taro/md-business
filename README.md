@@ -13,7 +13,7 @@
 
 > **English** | [日本語](./README.ja.md)
 
-> AI-native business documents, powered by Markdown as the source of truth.
+> Business documents your AI agent can actually open — Markdown as the source of truth.
 
 **md-business** is an open-source framework for managing business documents as Markdown files with structured frontmatter, schemas, validation, Git history, and human-friendly viewers.
 

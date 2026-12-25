@@ -361,7 +361,8 @@ describe('FileDocumentStore — 上書きの原子性', () => {
       }
       expect(seen).toEqual([line, line, line]);
       expect(await collect(store.lines('big.log'))).toHaveLength(20001);
-    });
+      // 20 MB を書いて読み切るので、全パッケージを並べて回すと既定の 5 秒を越えることがある。
+    }, 30_000);
   });
 });
 
@@ -453,13 +454,21 @@ describe('FileDocumentStore — 別プロセスとの順番取り', () => {
   it('別のパスとは待ち合わせない', async () => {
     const store = new FileDocumentStore(root);
     const 順 : string[] = [];
+    // 時間の差に頼ると負荷で順が入れ替わるので、a が錠を握ったまま b の終わりを待つ。
+    // b が a を待ってしまうなら、a は上限まで待ってから先に終わり、順が逆になる。
+    let aHolding!: () => void;
+    const aStarted = new Promise<void>((r) => (aHolding = r));
+    let bFinish!: () => void;
+    const bFinished = new Promise<void>((r) => (bFinish = r));
     const a = store.lockPath('docs/a.tsv', async () => {
-      await new Promise((r) => setTimeout(r, 60));
+      aHolding();
+      await Promise.race([bFinished, new Promise((r) => setTimeout(r, 5_000))]);
       順.push('a');
     });
-    await new Promise((r) => setTimeout(r, 10));
+    await aStarted;
     const b = store.lockPath('docs/b.tsv', async () => {
       順.push('b');
+      bFinish();
     });
     await Promise.all([a, b]);
     expect(順).toEqual(['b', 'a']);

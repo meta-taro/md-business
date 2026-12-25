@@ -3,9 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NQTG8SG4W4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-NQTG8SG4W4');
+</script>
 <title>仕様は変わったのに、検証シートが古いまま — md-business の事例</title>
 <meta name="description" content="基本設計書の版を上げたのに改版履歴と検証シートが追いついていない状態を、検査で拾って直すまで。検証シートの結果は人が付ける。架空のデータによる事例。">
 <link rel="canonical" href="https://meta-taro.github.io/md-business/cases/spec-sheet-gap/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="sitemap" type="application/xml" href="https://meta-taro.github.io/md-business/sitemap.xml">
+<link rel="alternate" type="text/markdown" href="https://meta-taro.github.io/md-business/llms.txt" title="llms.txt">
+<link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/cases/spec-sheet-gap/">
+<link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/cases/spec-sheet-gap/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="md-business">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://meta-taro.github.io/md-business/cases/spec-sheet-gap/">
+<meta property="og:title" content="仕様は変わったのに、検証シートが古いまま — md-business の事例">
+<meta property="og:description" content="基本設計書の版を上げたのに改版履歴と検証シートが追いついていない状態を、検査で拾って直すまで。検証シートの結果は人が付ける。架空のデータによる事例。">
+<meta property="og:image" content="https://meta-taro.github.io/md-business/og/cases-spec-sheet-gap.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="「仕様は変わったのに、検証シートが古いまま」と書かれた md-business のカード">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="仕様は変わったのに、検証シートが古いまま — md-business の事例">
+<meta name="twitter:description" content="基本設計書の版を上げたのに改版履歴と検証シートが追いついていない状態を、検査で拾って直すまで。検証シートの結果は人が付ける。架空のデータによる事例。">
+<meta name="twitter:image" content="https://meta-taro.github.io/md-business/og/cases-spec-sheet-gap.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-16.png">
 <link rel="apple-touch-icon" href="../../assets/favicon-128.png">
@@ -29,6 +55,7 @@
 </script>
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 
 <header class="doc-header">
   <div class="crumbs"><a href="../../ja/">md-business</a> / <a href="../">事例</a> / 仕様と検証シート</div>
@@ -36,7 +63,7 @@
   <div class="meta">架空の事例です。会社・人・数字はすべて作りものです</div>
 </header>
 
-<main class="doc">
+<main id="content" class="doc">
 
 <section>
   <dl class="summary">
@@ -56,7 +83,7 @@
 <section>
   <h2>1. 版と改版履歴の食い違いを拾う</h2>
   <p>エージェントが <code>validate_document</code> で設計書を検査すると、書式は合っているが警告が 1 件出る。</p>
-<pre><code>版 1.3 が改版履歴の表にありません。版を上げたら、履歴にその版の行を足してください。</code></pre>
+<pre tabindex="0"><code>版 1.3 が改版履歴の表にありません。版を上げたら、履歴にその版の行を足してください。</code></pre>
   <p>版を上げたことは frontmatter に、何を変えたかは本文に、それぞれ書かれている。
     抜けていたのは、その 2 つを結ぶ履歴の 1 行だった。エージェントは差分から変更点を拾い、履歴に 1.3 の行を足す。
     修正の印（<code>{~~前日まで~>前日 18 時まで~~}</code>）を残しておけば、相手に出す版で何が変わったかを見せられる。</p>
@@ -68,7 +95,7 @@
     新しい条件で境目になる「前日 17 時 59 分は取り消せる」「前日 18 時 00 分は取り消せない」の行が無い。</p>
   <p>エージェントは <code>append_tsv_row</code> で 2 行を足し、古い行の期待結果を <code>update_tsv_row</code> で直す。
     直す行は行番号ではなく行 ID で指す。読んでから書くまでの間に、誰かが表の途中へ 1 行挿していても、別の行を書き換えずに済む。</p>
-<pre><code>区分        項目              期待結果                 結果
+<pre tabindex="0"><code>区分        項目              期待結果                 結果
 キャンセル  前日 17:59 に取消  取り消せる。返金される   未実施
 キャンセル  前日 18:00 に取消  取り消せない旨が出る     未実施</code></pre>
 </section>
@@ -85,13 +112,14 @@
   <h2>この流れで変わること</h2>
   <p>「設計書は直したが、検証シートは誰も見ていない」が、警告と差分として表に出る。
     全行 OK の古いシートが「確かめ済み」に見え続けることが無くなる。</p>
-  <p><a href="../">ほかの事例</a> · <a href="../../manual/ja/">使い方</a> · <a href="../../download/">デスクトップアプリを落とす</a></p>
+  <p><a href="../web-form-failure/">事例：申込フォームが一部の人だけ送れない</a> · <a href="../">ほかの事例</a> · <a href="../../manual/ja/">使い方</a> · <a href="../../download/">デスクトップアプリを落とす</a></p>
 </section>
 
 </main>
 
 <footer>
   &copy; meta-taro · MIT License · <a href="https://github.com/meta-taro/md-business">github.com/meta-taro/md-business</a>
+  <p class="site-analytics">このサイトは訪問の数を知るために Google アナリティクス（Cookie を使います）を使っています。止めるにはブラウザで Cookie を拒否するか、<a href="https://tools.google.com/dlpage/gaoptout">Google アナリティクス オプトアウト アドオン</a>を入れてください。<a href="../../privacy/#site-analytics">解析と Cookie について詳しく</a></p>
 </footer>
 
 </body>

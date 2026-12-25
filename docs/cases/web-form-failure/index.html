@@ -3,9 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NQTG8SG4W4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-NQTG8SG4W4');
+</script>
 <title>申込フォームが一部の人だけ送れない — md-business の事例</title>
 <meta name="description" content="通信の記録（HAR）とサーバーのログを AI エージェントに読ませ、申込フォームの送信失敗の原因を、根拠付きの調査報告書にまとめるまで。架空のデータによる事例。">
 <link rel="canonical" href="https://meta-taro.github.io/md-business/cases/web-form-failure/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="sitemap" type="application/xml" href="https://meta-taro.github.io/md-business/sitemap.xml">
+<link rel="alternate" type="text/markdown" href="https://meta-taro.github.io/md-business/llms.txt" title="llms.txt">
+<link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/cases/web-form-failure/">
+<link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/cases/web-form-failure/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="md-business">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://meta-taro.github.io/md-business/cases/web-form-failure/">
+<meta property="og:title" content="申込フォームが一部の人だけ送れない — md-business の事例">
+<meta property="og:description" content="通信の記録（HAR）とサーバーのログを AI エージェントに読ませ、申込フォームの送信失敗の原因を、根拠付きの調査報告書にまとめるまで。架空のデータによる事例。">
+<meta property="og:image" content="https://meta-taro.github.io/md-business/og/cases-web-form-failure.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="「申込フォームが一部の人だけ送れない」と書かれた md-business のカード">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="申込フォームが一部の人だけ送れない — md-business の事例">
+<meta name="twitter:description" content="通信の記録（HAR）とサーバーのログを AI エージェントに読ませ、申込フォームの送信失敗の原因を、根拠付きの調査報告書にまとめるまで。架空のデータによる事例。">
+<meta name="twitter:image" content="https://meta-taro.github.io/md-business/og/cases-web-form-failure.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-16.png">
 <link rel="apple-touch-icon" href="../../assets/favicon-128.png">
@@ -29,6 +55,7 @@
 </script>
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 
 <header class="doc-header">
   <div class="crumbs"><a href="../../ja/">md-business</a> / <a href="../">事例</a> / 申込フォーム</div>
@@ -36,7 +63,7 @@
   <div class="meta">架空の事例です。会社・人・数字はすべて作りものです</div>
 </header>
 
-<main class="doc">
+<main id="content" class="doc">
 
 <section>
   <dl class="summary">
@@ -56,7 +83,7 @@
   <h2>1. 失敗した往復を特定する</h2>
   <p>問い合わせてきた人に、ブラウザの開発者ツールで通信の記録（.har）を保存して送ってもらった。
     エージェントは <code>read_har</code> で全文を開かずに概況だけを読む。</p>
-<pre><code>件数 38 / ステータス別 200: 36, 304: 1, 413: 1
+<pre tabindex="0"><code>件数 38 / ステータス別 200: 36, 304: 1, 413: 1
 遅い順 1 位  POST /api/inquiries  413  1.2 秒  要求本文 3.4MB</code></pre>
   <p>その 1 件を index で指して中身を読むと、応答の <code>Server</code> がアプリのものではなく、
     本文はアプリのエラー画面ではない短い HTML だった。アプリまで届いていない。
@@ -66,7 +93,7 @@
 <section>
   <h2>2. ログで裏を取る</h2>
   <p>Web サーバーとアプリのログは数十万行ある。エージェントは全文を読まず、<code>search_lines</code> で当たりを付ける。</p>
-<pre><code>proxy-error.log:18342  client intended to send too large body: 3565158 bytes</code></pre>
+<pre tabindex="0"><code>proxy-error.log:18342  client intended to send too large body: 3565158 bytes</code></pre>
   <p>同じ時刻のアプリのログに、この要求は 1 行も無い。2 本のログを <code>build_timeline</code> で時刻順に混ぜると、
     断られた要求の前後でアプリ側が何も受け取っていないことが、出どころと行番号付きで並ぶ。
     過去 30 日を数えると、413 は 23 件で、すべて 1MB を超える添付だった。</p>
@@ -77,7 +104,7 @@
   <p>報告書から指せるよう、<code>save_evidence</code> で抜粋を保存する。HAR の 1 件が <code>evidence/EV-001.md</code>、
     2 本のログを並べた区間が <code>evidence/EV-002.md</code> になる。会話の中だけにある抜粋は、後から確かめられないので根拠にしない。</p>
   <p>報告書は調査報告書の書式（<code>investigation/v1</code>）で書く。所見ごとに根拠を指す。</p>
-<pre><code>所見:
+<pre tabindex="0"><code>所見:
   - 番号: F-01
     要約: 1MB を超える添付付きの送信が、アプリに届く前に 413 で断られている
     深刻度: 高
@@ -105,13 +132,14 @@
   <h2>この流れで変わること</h2>
   <p>調べた人の頭の中にしか無かった「なぜそう言えるか」が、報告書と根拠のファイルとして Git に残る。
     次に同じ問い合わせが来たとき、読む人は会話の履歴ではなく、報告書の所見から根拠をたどれる。</p>
-  <p><a href="../">ほかの事例</a> · <a href="../../manual/ja/">使い方</a> · <a href="../../download/">デスクトップアプリを落とす</a></p>
+  <p><a href="../spec-sheet-gap/">事例：仕様は変わったのに、検証シートが古いまま</a> · <a href="../">ほかの事例</a> · <a href="../../manual/ja/">使い方</a> · <a href="../../download/">デスクトップアプリを落とす</a></p>
 </section>
 
 </main>
 
 <footer>
   &copy; meta-taro · MIT License · <a href="https://github.com/meta-taro/md-business">github.com/meta-taro/md-business</a>
+  <p class="site-analytics">このサイトは訪問の数を知るために Google アナリティクス（Cookie を使います）を使っています。止めるにはブラウザで Cookie を拒否するか、<a href="https://tools.google.com/dlpage/gaoptout">Google アナリティクス オプトアウト アドオン</a>を入れてください。<a href="../../privacy/#site-analytics">解析と Cookie について詳しく</a></p>
 </footer>
 
 </body>
