@@ -10,6 +10,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { scanText } from './patterns.mjs';
+import { loadDenyWords, findDenyHits, findAttribution, isCommentLine } from './harness.mjs';
 import { loadAllow, isExcludedPath, formatFindings } from './util.mjs';
 
 function stagedDiff() {
@@ -24,6 +25,14 @@ function stagedDiff() {
 }
 
 const allow = loadAllow();
+
+let words;
+try {
+  words = loadDenyWords();
+} catch (e) {
+  console.error(`\n✖ [oss-guard] ${e.message}\n`);
+  process.exit(1);
+}
 const byFile = new Map();
 let file = null;
 let excluded = false;
@@ -43,7 +52,14 @@ for (const line of stagedDiff().split('\n')) {
   }
   if (line.startsWith('+') && !line.startsWith('+++')) {
     if (!excluded && file) {
-      for (const f of scanText(line.slice(1), { allow })) {
+      const text = line.slice(1);
+      const found = [
+        ...scanText(text, { allow }),
+        // 一覧の語は、当たった文字列を出さずに一覧の何行目かだけ示す。
+        ...findDenyHits(text, words).map((h) => ({ patternId: 'deny-word', hint: '禁止語の一覧に当たる', matched: `一覧の ${h.word}`, col: 1 })),
+        ...(isCommentLine(file, text) ? findAttribution(text).map(() => ({ patternId: 'attribution', hint: '誰が言ったかでなく、なぜ要るかを書く', matched: '出どころ・日付だけの括弧', col: 1 })) : []),
+      ];
+      for (const f of found) {
         if (!byFile.has(file)) byFile.set(file, []);
         byFile.get(file).push({ ...f, line: newLine });
       }

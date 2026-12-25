@@ -65,7 +65,7 @@ PDF 出力は Google Docs / Sheets / Slides の既存「ファイル → ダウ�
 【想定ユーザー】
 
 ・エンジニア: 業務文書を Git で管理したい・PR レビューで仕様変更を追跡したい
-・PdM / PjM: 検証シートを Sheets で関係者と共有しつつ、md として Git にも残したい
+・PM / PjM: 検証シートを Sheets で関係者と共有しつつ、md として Git にも残したい
 ・個人事業主・小規模事業者: 適格請求書を Markdown で版管理しつつ、必要に応じて Google Sheets で計算したい
 
 【動作要件】
