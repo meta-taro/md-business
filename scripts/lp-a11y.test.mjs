@@ -116,3 +116,77 @@ test('どのページも言語を名乗り、画像には代わりの文があ�
     }
   }
 });
+
+// 以下はキーボードと読み上げで辿れるかの検査。対象は各ページの本体（index.html）だけ。
+const indexPages = htmlPages()
+  .filter((p) => p.endsWith('index.html'))
+  .map((p) => {
+    const html = readFileSync(p, 'utf8');
+    return { name: relative(DOCS, p), html, body: html.slice(html.indexOf('<body')) };
+  });
+
+for (const { name, html, body } of indexPages) {
+  test(`${name}: 最初に Tab で届くのは本文へ飛ぶリンクで、飛び先がある`, () => {
+    const first = /<(a|button|input|select|textarea)\b[^>]*>/.exec(body)?.[0] ?? '';
+    const target = /href="#([^"]+)"/.exec(first)?.[1];
+    assert.match(first, /class="skip"/, `最初の操作が本文へ飛ぶリンクでない: ${first}`);
+    assert.match(html, new RegExp(`<main[^>]* id="${target}"`), `飛び先 #${target} が main に無い`);
+  });
+
+  test(`${name}: 横に流れる整形済みテキストにキーボードで届く`, () => {
+    for (const pre of html.match(/<pre\b[^>]*>/g) ?? []) {
+      assert.match(pre, /tabindex="0"/, `tabindex の無い pre: ${pre}`);
+    }
+  });
+
+  test(`${name}: 見出しは h1 が 1 つで、段を飛ばさない`, () => {
+    const levels = [...body.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+    assert.equal(levels.filter((l) => l === 1).length, 1);
+    levels.reduce((prev, l) => {
+      assert.ok(l <= prev + 1, `h${prev} の次に h${l}`);
+      return l;
+    });
+  });
+}
+
+test('本文へ飛ぶリンクは、ふだん隠れていてフォーカスで見える', () => {
+  const skip = rules.find((r) => r.selector === '.skip');
+  const focused = rules.find((r) => r.selector === '.skip:focus');
+  assert.match(skip?.body ?? '', /position:\s*absolute/);
+  assert.match(focused?.body ?? '', /(top|left|transform):/);
+});
+
+test('見出しの中のリンクは、色だけでなく下線でも見分けられる', () => {
+  // 周りの文字と同じ太さで並ぶので、下線を消すと色の差しか残らない。
+  const rule = rules.find((r) => r.selector === '.pair h3 a');
+  assert.doesNotMatch(rule?.body ?? '', /text-decoration:\s*none/);
+});
+
+test('リンクの文字だけで行き先が分かる（「詳しく」「Details」だけにしない）', () => {
+  // 読み上げではリンクだけを一覧で辿ることがあり、前後の文が聞こえない。
+  for (const { name, body } of indexPages) {
+    for (const [, text] of body.matchAll(/<a\b[^>]*>([^<]*)<\/a>/g)) {
+      assert.doesNotMatch(text.trim(), /^(詳しく|こちら|ここ|details|more|here|click here)$/i, `${name}: ${text}`);
+    }
+  }
+});
+
+test('幅 320px でも表の中身が折り返し、ページを横に流さない', () => {
+  const cell = rules.find((r) => r.selector === 'th, td');
+  assert.match(cell?.body ?? '', /overflow-wrap:\s*anywhere/);
+});
+
+test('キーの表記は、狭い画面では語の切れ目で折り返せる', () => {
+  // 「Shift + ↑ ↓ ← →」を 1 行に固めると、幅 320px で表がページを横に押し広げる。
+  for (const { name, html } of indexPages) {
+    if (!/kbd\s*\{[^}]*white-space:\s*nowrap/.test(html)) continue;
+    assert.match(html, /@media\s*\(max-width:[^)]+\)\s*\{\s*kbd\s*\{\s*white-space:\s*normal/, name);
+  }
+});
+
+test('言語の切り替えリンクは、色だけでなく下線でも見分けられる', () => {
+  // 「English · 日本語」の並びで、今のページと行き先の差が色だけになる。
+  for (const { name, html } of indexPages) {
+    assert.doesNotMatch(html, /\.langbar a\s*\{[^}]*text-decoration:\s*none/, name);
+  }
+});

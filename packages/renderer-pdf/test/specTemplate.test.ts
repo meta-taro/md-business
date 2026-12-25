@@ -25,7 +25,7 @@ describe('renderSpecBody — cover page', () => {
   it('lists authors with their roles', () => {
     const html = renderSpecBody(standardSpec());
     expect(html).toContain('伊藤 太郎');
-    expect(html).toContain('（PdM）');
+    expect(html).toContain('（PM）');
     expect(html).toContain('山田 花子');
     expect(html).toContain('（テックリード）');
   });

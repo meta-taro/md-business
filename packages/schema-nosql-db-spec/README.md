@@ -63,7 +63,7 @@ Authors write Japanese; `normalizeNosqlDbSpecFrontmatter` translates to the cano
 エンジン: Firestore
 作成者:
   - 名前: 伊藤 太郎
-    役割: PdM
+    役割: PM
 コレクション:
   - パス: users/{userId}
     ドキュメントID戦略: 認証UID
