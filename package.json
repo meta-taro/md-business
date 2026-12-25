@@ -2,7 +2,7 @@
   "name": "md-business",
   "version": "0.0.0",
   "private": true,
-  "description": "Markdown-first business document templates with specialized viewers across Docs Add-on, Chrome, VS Code, PWA, LIFF, GitHub Action.",
+  "description": "Business documents your AI agent can actually open: Markdown-first business document templates with specialized viewers across Docs Add-on, Chrome, VS Code, PWA, LIFF, GitHub Action.",
   "license": "MIT",
   "repository": {
     "type": "git",
