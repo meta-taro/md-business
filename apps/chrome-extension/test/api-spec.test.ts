@@ -14,7 +14,7 @@ auth: "bearer"
 baseUrl: "https://api.example.com/v1"
 authors:
   - name: "山田"
-    role: "PdM"
+    role: "PM"
 endpoints:
   - operationId: "listOrders"
     method: "GET"

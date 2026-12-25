@@ -12,7 +12,7 @@ status: "draft"
 engine: "postgres"
 authors:
   - name: "山田"
-    role: "PdM"
+    role: "PM"
 tables:
   - name: "orders"
     description: "注文ヘッダ"

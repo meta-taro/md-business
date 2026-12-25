@@ -41,3 +41,14 @@ jobs:
           # 式展開はシェルへ直接埋めず env 経由で渡す。
           RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
         run: node scripts/oss-guard/check-identity.mjs --range "$RANGE"
+
+      # GitHub の画面で作られる文（squash merge の題・本文）は手元のフックを通らないので、ここで見る。
+      - name: Scan deny words (pull request and push)
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          OSS_DENY_WORDS: ${{ secrets.OSS_DENY_WORDS }}
+          IS_FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+          RANGE: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || format('{0}..{1}', github.event.before, github.sha) }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/oss-guard/ci-deny.mjs

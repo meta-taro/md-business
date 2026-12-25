@@ -14,7 +14,7 @@ const JAPANESE_MD = `---
 ベースURL: https://api.example.com/v1
 作成者:
   - 名前: 山田
-    役割: PdM
+    役割: PM
 エンドポイント:
   - オペレーションID: listUsers
     メソッド: get

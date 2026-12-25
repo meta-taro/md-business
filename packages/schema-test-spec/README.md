@@ -69,7 +69,7 @@ Authors write Japanese; `normalizeTestSpecFrontmatter` translates to the canonic
 テーマ: 青
 作成者:
   - 名前: 伊藤 太郎
-    役割: PdM
+    役割: PM
 シートID: 1abcDEF_replaceWithYourGoogleSheetsFileId
 列定義:
   - 名前: 項目
