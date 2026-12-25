@@ -80,3 +80,5 @@ export {
   INK_ANCHOR_CHARS,
 } from './ink.js';
 export type { InkAnchor, InkStroke, InkProblem, InkSplit, InkPoint } from './ink.js';
+export { inkNoteWords, lemmaMarks } from './inkWords.js';
+export type { LemmaMark } from './inkWords.js';
