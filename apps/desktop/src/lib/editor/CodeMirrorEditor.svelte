@@ -6,6 +6,7 @@
   import type { EditorFocusInfo } from '$lib/layout/scrollSync';
   import type { LineMark } from '$lib/presence/lineMarks';
   import { t } from '$lib/i18n/i18n.svelte';
+  import type * as Y from 'yjs';
 
   // 親から初期値を受け取り、編集は onChange で親へ返す（一方向）。source の
   // 外部差し替え（別ファイルを開いた等）は $effect で setDoc に反映する。
@@ -26,8 +27,11 @@
     caret?: { offset: number; seq: number } | null;
     /** 同じ文書を開いている相手の居場所（行ごとの印）。 */
     peerMarks?: readonly LineMark[];
+    /** 同じ文書を相手と同時に書くときの写し。付いている間は相手の書き換えがそのまま出る。 */
+    coEdit?: Y.Text | null;
   }
-  const { value, onChange, onSync, onCursor, readOnly = false, caret = null, peerMarks = [] }: Props = $props();
+  const { value, onChange, onSync, onCursor, readOnly = false, caret = null, peerMarks = [], coEdit = null }: Props =
+    $props();
 
   let host = $state<HTMLDivElement | null>(null);
   let editor: MarkdownEditorHandle | undefined;
@@ -68,6 +72,10 @@
 
   $effect(() => {
     editor?.setPeerMarks({ marks: peerMarks, otherBranchNote: t('presence.otherBranch') });
+  });
+
+  $effect(() => {
+    editor?.setCoEdit(coEdit);
   });
 
   // 外から指定された位置へ寄せる。本文は先に差し替わっているので、ここでは位置だけを見る。

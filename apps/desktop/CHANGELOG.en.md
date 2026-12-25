@@ -2,7 +2,35 @@
 
 Changes to this app. Versions follow [Semantic Versioning](https://semver.org/).
 
+A PATCH release contains fixes only, a MINOR release ships when its theme, decided in advance, is complete, and 1.0.0 ships once every [1.0 condition](https://meta-taro.github.io/md-business/roadmap/#one-point-zero) is met. From 0.43.0 on, each version starts with a one-line theme. Trial builds (`-rc.N`) are not listed here.
+
 Japanese is the source of truth for this file; see [CHANGELOG.md](./CHANGELOG.md).
+
+## 0.42.0
+
+### Added
+
+- **Sheet music is drawn.** A ```` ```abc ```` fence written in ABC notation (`T:` is the title, `K:` the key) is rendered as a staff in the preview, PDF, and HTML / image exports. If it cannot be drawn, the reason is shown in its place and the notation is kept as written.
+
+- **The book view can follow the original's page breaks.** Write a break as `<div class="page">p.19</div>` and each one becomes a page; content that does not fit is shrunk to fit instead of flowing onto the next page, so a transcribed paper document lines up page for page with the original. Click the page indicator to type a page number and jump to it (`p.19` or `19`).
+
+- **You can write on book pages with a pen.** Pick the pen, highlighter or eraser from the toolbar. Peers sharing the same Warifu room see the strokes as they are drawn.
+
+- **Ink can be kept in the document.** "Keep in document" on the toolbar writes the strokes to the end of the `.md` as an HTML comment, tied to the paragraph they were drawn on, so they come back on the same paragraph even when pages break differently.
+
+- **AI can read packet captures.** MCP connected through the app gains `read_pcap`, which summarizes a `.pcap` / `.pcapng` by count, time span, protocol, endpoint and conversation. It uses tshark installed on this PC and explains how to install it if missing. Packet contents are not returned.
+
+## 0.41.0
+
+### Added
+
+- **The book view shows that pages turn sideways.** Arrows at the left and right edges turn the page when pressed (the back arrow is hidden on the first page, the forward arrow on the last). A short hint on how to turn pages appears when the view opens and goes away after the first turn. Neither is shown for a document that fits on one screen.
+
+- **The open file is easier to find in the tree.** Its row now has a bar on the left edge, so it stands out more than the background tint alone. A file the tree does not list (in a hidden folder or outside the workspace) has its location shown above the tree.
+
+### Fixed
+
+- **md-business now adds the machine name when announcing itself to the Warifu desk**, so instances on different PCs can be told apart.
 
 ## 0.40.0
 

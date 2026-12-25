@@ -31,6 +31,11 @@ export interface WatchViewState {
    * 出ていないフォルダでは追いかける先が無く、出ているフォルダでは業務文書と同じ扱いになる。
    */
   siteVisible: boolean;
+  /**
+   * 開いているファイルを同時編集しているか。省くと していない。
+   * している間は相手の書き換えが届くたびに未保存になるので、編集中でも外の書き換えを足す。
+   */
+  coEditing?: boolean;
 }
 
 /**
@@ -38,9 +43,10 @@ export interface WatchViewState {
  * - `reload`: 開いているファイルを読み直す（未編集なので破壊しない）。
  * - `rescan`: ツリーを再走査する（開いているファイルは維持する）。
  * - `conflict`: 開いているファイルが外部変更されたが編集中。競合バナーを出す（自動では上書きしない）。
+ * - `merge`: 同時編集中に外部変更された。手元の書き換えを残したまま、外の書き換えだけを足す。
  * - `ignore`: 画面に無関係。何もしない。
  */
-export type FileChangeAction = 'reload' | 'rescan' | 'conflict' | 'ignore';
+export type FileChangeAction = 'reload' | 'rescan' | 'conflict' | 'merge' | 'ignore';
 
 /**
  * 監視イベントと画面状態から反応を決める。
@@ -67,5 +73,6 @@ export function decideFileChangeAction(
   if (event.kind === 'rescan') return 'rescan';
   // ここから kind === 'modified'
   if (view.activePath === null || event.relPath !== view.activePath) return 'ignore';
-  return view.dirty ? 'conflict' : 'reload';
+  if (!view.dirty) return 'reload';
+  return view.coEditing === true ? 'merge' : 'conflict';
 }

@@ -6,6 +6,9 @@
   --line: #d0d7de;
   --bg: #ffffff;
   --bg-soft: #f6f8fa;
+  /* 見出し部の地。白い字を薄くして載せるので、ブランド色より一段濃くして 4.5:1 を保つ。 */
+  --hero-top: #1557b0;
+  --hero-bottom: #0f4a96;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -17,7 +20,7 @@ body {
   line-height: 1.6;
 }
 header.hero {
-  background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
+  background: linear-gradient(180deg, var(--hero-top) 0%, var(--hero-bottom) 100%);
   color: #fff;
   padding: 64px 24px 56px;
   text-align: center;
@@ -92,6 +95,8 @@ pre code { background: transparent; padding: 0; }
   background: #fff;
 }
 .card h3 { margin-top: 0; color: var(--brand-dark); }
+/* 事例の一覧はページの中で h1 の次に来るので h2 にしてある。見た目は h3 のカードとそろえる。 */
+main.doc .card h2 { margin-top: 0; font-size: 1.17em; border: 0; padding: 0; }
 .card p { margin: 8px 0 0; color: var(--muted); font-size: 0.95rem; }
 .badge {
   display: inline-block;
@@ -114,6 +119,7 @@ footer {
   font-size: 0.9rem;
 }
 footer a { color: var(--muted); }
+footer .site-analytics { margin: 8px auto 0; max-width: 720px; font-size: 0.8rem; }
 
 /* document page (privacy / license) */
 .doc-header {
@@ -161,6 +167,8 @@ th, td {
   padding: 8px 12px;
   text-align: left;
   vertical-align: top;
+  /* 長い識別子や URL で表が画面より広がらないよう、どこでも折り返せるようにする。 */
+  overflow-wrap: anywhere;
 }
 th { background: var(--bg-soft); font-weight: 600; }
 .callout {
@@ -199,9 +207,9 @@ th { background: var(--bg-soft); font-weight: 600; }
   font-size: 0.85rem;
 }
 /* いま見ているほうは押せない文字で出す（押してから気づく状態を作らない）。 */
-.hero .lang span { opacity: 0.65; }
+.hero .lang span { opacity: 0.8; }
 .hero .lang a { color: #fff; opacity: 0.95; }
-.hero h1 .quiet { opacity: 0.72; }
+.hero h1 .quiet { opacity: 0.8; }
 /* 濃い面の上なので、共通の `code`（淡い地色 + 濃い字）のままだと字が消える。 */
 .hero code { background: rgba(255,255,255,0.18); color: #fff; }
 .hero .actions .note {
@@ -252,11 +260,29 @@ figure.hero-shot { margin: 0 0 40px; }
 .pair-icon { width: 72px; height: 72px; flex: none; border-radius: 14px; }
 .pair-body { min-width: 0; }
 .pair h3 { margin: 0 0 8px; font-size: 1.1rem; }
-.pair h3 a { text-decoration: none; }
-.pair h3 a:hover { text-decoration: underline; }
+/* 周りの文字と同じ太さで並ぶので、色だけでなく下線でもリンクと分かるようにする。 */
+.pair h3 a { text-underline-offset: 3px; }
 .pair p { margin: 0; color: var(--muted); font-size: 0.95rem; }
 @media (max-width: 34rem) { .pair { flex-direction: column; } }
 section p.note { color: var(--muted); font-size: 0.9rem; }
 .faq dt { font-weight: 600; margin-top: 20px; }
 .faq dt:first-child { margin-top: 0; }
 .faq dd { margin: 6px 0 0; color: var(--muted); }
+
+/* 本文へ飛ぶリンク。ふだんは画面の外に置き、Tab で移ったときだけ左上に出す。 */
+.skip { position: absolute; left: 8px; top: -48px; z-index: 10; padding: 8px 12px; background: var(--brand-dark); color: #fff; border-radius: 6px; }
+.skip:focus { top: 8px; }
+
+/* キー操作で移った先を見せる。濃い地の見出し部では白い輪郭にする。 */
+:focus-visible { outline: 2px solid var(--brand-dark); outline-offset: 2px; }
+.hero :focus-visible { outline-color: #fff; }
+
+/* 動きを減らす設定では、遷移とスクロールの動きを止める。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -26,7 +26,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 出す版に README と配布ページが追いついていなければ、インストーラを建てる前に止める。
+  # 何を確かめるかは scripts/release-check.mjs の冒頭に書いてある。
+  release-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node scripts/release-check.mjs "${{ github.ref_name }}"
+
   bundle:
+    needs: release-check
     # Release の作成・成果物アップロードに書き込み権限が要る。
     # デフォルトの GITHUB_TOKEN は read-only のため明示的に付与する。
     permissions:
@@ -114,4 +126,6 @@ jobs:
           releaseName: "md-business ${{ github.ref_name }}"
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
-          prerelease: false
+          # v0.43.0-rc.1 のように後ろに付いたタグは試しの版として出す。prerelease の Release は
+          # releases/latest に入らないので、自動更新（latest.json）では配られない。
+          prerelease: ${{ contains(github.ref_name, '-') }}

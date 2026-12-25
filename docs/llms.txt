@@ -1,6 +1,6 @@
 # md-business
 
-> Open-source (MIT) tools for writing business documents — invoices, specifications, test sheets, API and database designs, investigation reports — as Markdown files checked against JSON Schema. People read them as PDF or Google Sheets; AI agents read, edit and validate the same file through the MCP server built into the desktop app.
+> Business documents your AI agent can actually open. Open-source (MIT) tools for writing business documents — invoices, specifications, test sheets, API and database designs, investigation reports — as Markdown files checked against JSON Schema. People read them as PDF or Google Sheets; AI agents read, edit and validate the same file through the MCP server built into the desktop app.
 
 Documents stay on the user's disk, usually in a Git repository. There is no server and no account. The desktop app runs on Windows (x64 and ARM64) and macOS. A Chrome extension and a VS Code extension preview the same files.
 

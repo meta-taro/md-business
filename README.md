@@ -13,7 +13,7 @@
 
 > **English** | [日本語](./README.ja.md)
 
-> AI-native business documents, powered by Markdown as the source of truth.
+> Business documents your AI agent can actually open — Markdown as the source of truth.
 
 **md-business** is an open-source framework for managing business documents as Markdown files with structured frontmatter, schemas, validation, Git history, and human-friendly viewers.
 
@@ -133,6 +133,8 @@ Schemas validate required fields.
 PDF renderers generate human-facing documents.
 External accounting tools can be treated as integration targets rather than the primary editing surface.
 
+Japanese tax rates 10% / 8% / 1% (the 1% rate applies to food from 2027-04-01 to 2029-03-31) can sit on one invoice. Each line item can carry its own sale date, which is what the rate is checked against. In the PDF, 8% items are marked ※ and 1% items ★, with a legend under the table.
+
 ## Distribution channels
 
 md-business provides multiple human-facing viewers and automation channels:
@@ -187,14 +189,25 @@ Company names, registration numbers, bank accounts and employee codes are all in
 
 ## Screenshots
 
-Screenshots will be added under [`docs/screenshots/`](./docs/screenshots/). See [`docs/screenshots/README.md`](./docs/screenshots/README.md) for capture specs (1280 × 800 px / PNG) and the list of planned shots:
+Desktop app, opened on the dummy-data folder in [`scripts/demo-workspace`](./scripts/demo-workspace). Capture specs are in [`docs/screenshots/README.md`](./docs/screenshots/README.md).
 
-- Chrome extension viewer rendering a qualified invoice
-- Chrome extension A4 PDF preview
-- Google Workspace Add-on test-spec sheet view
-- Google Workspace Add-on "GitHub push" sidebar action
+![Live split view](./docs/screenshots/desktop-editor.png)
 
-For now, see the published Chrome Web Store listing for the viewer screenshots: <https://chromewebstore.google.com/detail/lmdplkkfmgapnhombimeohjliinifgjh>.
+![Architecture diagram drawn from the text](./docs/screenshots/desktop-zumen.png)
+
+![Test sheet as a grid](./docs/screenshots/desktop-test-spec-grid.png)
+
+![What the AI client did, logged](./docs/screenshots/desktop-mcp.png)
+
+![A4 PDF export](./docs/screenshots/desktop-pdf.png)
+
+![Qualified invoice](./docs/screenshots/desktop-invoice.png)
+
+## Better with warifu
+
+[warifu](https://meta-taro.github.io/warifu/) is a peer-to-peer room for people and AI agents. Everything below is done in the md-business desktop app; warifu only carries it between PCs. On a PC running warifu, pick a room in the editor header of the desktop app and the people who have the same document open show up on their line in the editor and their cell in the test-sheet grid; pen strokes on a book page appear as you draw. Nothing is sent until you pick a room.
+
+In the next version, the Markdown body and the test-sheet grid are shared through the room and merge character by character and cell by cell. What an AI agent writes through the MCP server goes in the same way, so agents on different PCs can edit the same file at once and each receives the other's change.
 
 ## Forking & customization
 
@@ -240,7 +253,9 @@ The desktop app (Tauri 2 + SvelteKit) opens every business-document type above i
 
 - **Find**: type in the file-list filter to search titles and bodies across the folder's Markdown and test sheets, or switch the list to a thumbnail grid.
 - **Read**: zoom the preview (50–300%, Ctrl/Cmd + `+` / `-` / `0` or Ctrl + wheel); printing and PDF always come out at 100%.
-- **Draw**: ```zumen``` blocks become architecture diagrams, ```chart``` blocks draw bar / line / pie charts from a neighbouring TSV file, and ```data``` blocks quote a TSV file as a table. The VS Code extension draws the same blocks; the Chrome extension draws zumen only, because it cannot read neighbouring files.
+- **Read like a book**: the 📖 button in the preview header lays the document out as pages (two facing pages on a wide window); turn them with ‹ ›, the ← → keys, a click or a swipe. Write `<div class="page">p.19</div>` in the text to break pages where the original does, and click the page indicator to jump to a page number.
+- **Write on the pages**: pen, highlighter and eraser. Marks are seen live by the people sharing the same room, and **Keep in document** writes them to the end of the `.md` as an HTML comment, tied to the paragraphs they were drawn on, so they survive a different page size.
+- **Draw**: ```zumen``` blocks become architecture diagrams, ```chart``` blocks draw bar / line / pie charts from a neighbouring TSV file, and ```data``` blocks quote a TSV file as a table. The VS Code extension draws the same blocks; the Chrome extension draws zumen only, because it cannot read neighbouring files. ```abc``` blocks draw sheet music written in ABC notation (desktop only).
 - **Stay current**: the app checks for a newer release on launch and installs it when you agree. Windows (x64 / ARM64) and macOS builds are published.
 
 - **Download** (Windows / macOS): <https://meta-taro.github.io/md-business/download/>
@@ -256,7 +271,7 @@ The desktop app is where the source-of-truth layer becomes operable by an AI age
 - `about_md_business` answers "what can I do here" with the tools to call, in order, for each task. The document tools are `list_schemas`, `get_schema`, `read_document`, `validate_document`, `create_document`, `update_document` and `search_documents`, plus `read_tsv`, `append_tsv_row` and `update_tsv_row` for test sheets. Every call is validated against the declared schema and listed in the app.
 - Test sheets are the tab-separated format, not Markdown, so the agent fills them in row by row: rows it did not touch stay out of the diff. `search_documents` lists them alongside the Markdown documents, so the agent can find a sheet without being told its path.
 - When the folder is a git repository, `git_status`, `git_diff` and `git_commit` let the agent review what it changed and record it — so a day of edits ends as readable history rather than an untracked pile.
-- External JSON / XML (exchange-format invoices, bank statements, accounting exports) is read-only: `read_data` reads it as a tree and `data_to_table` quotes a repeating part as a table. `read_har` reads network captures.
+- External JSON / XML (exchange-format invoices, bank statements, accounting exports) is read-only: `read_data` reads it as a tree and `data_to_table` quotes a repeating part as a table. `read_har` reads HTTP archives. `read_pcap` summarizes packet captures (`.pcap` / `.pcapng`) — counts, protocols, endpoints, conversations — using the tshark already installed on your machine; it never returns packet contents, and HTTPS bodies stay unreadable.
 - Logs are never read whole: `search_lines` and `read_lines` find and read the lines around a hit, `filter_records` and `aggregate` work on JSONL / TSV records, and `build_timeline` merges several files in time order. Every result is masked for tokens, cookies and email addresses. `save_evidence` keeps an extract as a file an investigation report can cite, and `check_tsv` checks test sheets without reading them row by row.
 - For a folder declared as a website (`md-business.yml`), `declare_web_mode`, `web_mode_status`, `list_site_files`, `read_site_file` and `write_site_file` let the agent edit the site's own files while the app shows the result live.
 - `open_in_app` puts the document the agent just wrote in front of you, and `list_open_documents` / `close_document` let it see and tidy the tabs.

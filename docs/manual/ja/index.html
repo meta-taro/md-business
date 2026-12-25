@@ -3,9 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NQTG8SG4W4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-NQTG8SG4W4');
+</script>
 <title>操作マニュアル — md-business デスクトップアプリ</title>
 <meta name="description" content="md-business デスクトップアプリの使い方。Markdown の業務文書フォルダを開き、左右 2 画面でライブ編集し、請求書・検証シートを作成して A4 PDF を出力する。">
 <link rel="canonical" href="https://meta-taro.github.io/md-business/manual/ja/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="sitemap" type="application/xml" href="https://meta-taro.github.io/md-business/sitemap.xml">
+<link rel="alternate" type="text/markdown" href="https://meta-taro.github.io/md-business/llms.txt" title="llms.txt">
+<link rel="alternate" hreflang="en" href="https://meta-taro.github.io/md-business/manual/">
+<link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/manual/ja/">
+<link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/manual/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="md-business">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://meta-taro.github.io/md-business/manual/ja/">
+<meta property="og:title" content="操作マニュアル — md-business デスクトップアプリ">
+<meta property="og:description" content="md-business デスクトップアプリの使い方。Markdown の業務文書フォルダを開き、左右 2 画面でライブ編集し、請求書・検証シートを作成して A4 PDF を出力する。">
+<meta property="og:image" content="https://meta-taro.github.io/md-business/og/manual-ja.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="「操作マニュアル」と書かれた md-business のカード">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="操作マニュアル — md-business デスクトップアプリ">
+<meta name="twitter:description" content="md-business デスクトップアプリの使い方。Markdown の業務文書フォルダを開き、左右 2 画面でライブ編集し、請求書・検証シートを作成して A4 PDF を出力する。">
+<meta name="twitter:image" content="https://meta-taro.github.io/md-business/og/manual-ja.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-16.png">
 <link rel="apple-touch-icon" href="../../assets/favicon-128.png">
@@ -13,7 +40,6 @@
 <style>
   /* マニュアル専用の補助スタイル（共有 style.css の変数を再利用）。 */
   .langbar { font-size: 0.88rem; margin-top: 10px; }
-  .langbar a { text-decoration: none; }
   .langbar .sep { color: var(--line); margin: 0 8px; }
   .langbar .current { color: var(--ink); font-weight: 600; }
   main.doc ol { padding-left: 1.4em; }
@@ -25,9 +51,21 @@
     font-size: 0.85em; background: var(--bg-soft); border: 1px solid var(--line);
     border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; white-space: nowrap;
   }
+  @media (max-width: 30rem) { kbd { white-space: normal; } }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "md-business", "item": "https://meta-taro.github.io/md-business/ja/" },
+    { "@type": "ListItem", "position": 2, "name": "操作マニュアル", "item": "https://meta-taro.github.io/md-business/manual/ja/" }
+  ]
+}
+</script>
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 
 <header class="doc-header">
   <div class="crumbs"><a href="../../">md-business</a> / 操作マニュアル</div>
@@ -36,7 +74,7 @@
   <div class="langbar"><a href="../">English</a><span class="sep">·</span><span class="current">日本語</span></div>
 </header>
 
-<main class="doc">
+<main id="content" class="doc">
 
 <section class="toc">
   <strong>目次</strong>
@@ -182,12 +220,31 @@
     <strong>印刷と PDF は常に 100% で出ます</strong>。
   </p>
 
+  <h3>本のように読み、ページに書き込む</h3>
+  <p>
+    プレビュー見出しの <strong>📖</strong> を押すと、文書をページに割って表示します。横長の窓では見開きになります。
+    <strong>‹ ›</strong>、<kbd>←</kbd> <kbd>→</kbd> キー、クリック、横スワイプでめくれます。
+  </p>
+  <p>
+    紙の原本を写した文書なら、本文の区切りたい所に <code>&lt;div class="page"&gt;p.19&lt;/div&gt;</code> を 1 行で書きます。
+    区切りから区切りまでを 1 ページとし、はみ出す分は次へ流さずに縮めて収めるので、原本と同じページで突き合わせられます。
+    下のページ表示を押すと番号を打って開けます（<code>p.19</code> でも <code>19</code> でも開けます）。
+  </p>
+  <p>
+    ページの上の道具バーに<strong>ペン</strong>・<strong>蛍光ペン</strong>・<strong>消しゴム</strong>があります。
+    線はページごとにフォルダの <code>.md-business/ink/</code> へ保存され、同じ部屋を共有している相手には描いたそばから見えます。
+    <strong>本文へ残す</strong>を押すと、線を <code>.md</code> そのものへ書き出します。末尾に HTML コメントとして足され、
+    線ごとに描いた段落へ結び付くので、ページの割れ方が変わっても同じ場所に戻ります。本文の文章は変わらず、
+    何度押しても線は重なりません。
+  </p>
+
   <h3>図・グラフ・表を本文に書く</h3>
   <p>本文に次の囲みを置くと、プレビューと PDF に図・グラフ・表として描かれます。</p>
   <ul>
     <li><strong><code>```zumen</code></strong> — 何があって何と繋がるかを書くと、構成図になります。</li>
     <li><strong><code>```chart</code></strong> — 文書の隣に置いた TSV から、棒・折れ線・円のグラフを描きます。</li>
     <li><strong><code>```data</code></strong> — 文書の隣に置いた TSV を、表として引用します。</li>
+    <li><strong><code>```abc</code></strong> — ABC 記法（<code>T:</code> が曲名、<code>K:</code> が調）で書いた楽譜を五線譜に描きます。デスクトップアプリだけが描きます。</li>
   </ul>
   <p>
     数字は TSV に置いたままなので、TSV を直せば文書の中の表とグラフも追いつきます。描けなかったときは黙って消さず、
@@ -347,7 +404,7 @@
       <strong>「接続設定を写す」</strong>を押し、クリップボードに入った JSON をそのクライアントの MCP 設定へ貼ります。</li>
   </ul>
   <p>置かれる・写される内容は次の形です。</p>
-  <pre><code>{
+  <pre tabindex="0"><code>{
   "mcpServers": {
     "md-business": {
       "type": "http",
@@ -393,7 +450,7 @@
       <code>validate_document</code> / <code>create_document</code> / <code>update_document</code> / <code>search_documents</code></li>
     <li><strong>検証シート</strong> — <code>read_tsv</code> / <code>append_tsv_row</code> / <code>update_tsv_row</code></li>
     <li><strong>Git</strong> — <code>git_status</code> / <code>git_diff</code> / <code>git_commit</code>（<code>git push</code> は道具にしていません）</li>
-    <li><strong>外から届いたデータ</strong> — <code>read_data</code> / <code>data_to_table</code> / <code>read_har</code></li>
+    <li><strong>外から届いたデータ</strong> — <code>read_data</code> / <code>data_to_table</code> / <code>read_har</code> / <code>read_pcap</code></li>
     <li><strong>ログと調査</strong> — <code>search_lines</code> / <code>read_lines</code> / <code>filter_records</code> /
       <code>aggregate</code> / <code>build_timeline</code> / <code>save_evidence</code> / <code>check_tsv</code></li>
     <li><strong>web サイトのフォルダ</strong> — <code>declare_web_mode</code> / <code>web_mode_status</code> /
@@ -515,6 +572,7 @@
 
 <footer>
   &copy; meta-taro · MIT License · <a href="https://github.com/meta-taro/md-business">github.com/meta-taro/md-business</a>
+  <p class="site-analytics">このサイトは訪問の数を知るために Google アナリティクス（Cookie を使います）を使っています。止めるにはブラウザで Cookie を拒否するか、<a href="https://tools.google.com/dlpage/gaoptout">Google アナリティクス オプトアウト アドオン</a>を入れてください。<a href="../../privacy/#site-analytics">解析と Cookie について詳しく</a></p>
 </footer>
 
 </body>

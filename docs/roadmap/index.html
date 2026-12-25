@@ -3,9 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NQTG8SG4W4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-NQTG8SG4W4');
+</script>
 <title>ロードマップ — md-business</title>
-<meta name="description" content="md-business がこれまでに作ったもの、いま作っているもの、次に作るもの、続けるか止めるかを決める条件、そして作らないと決めているもの。">
+<meta name="description" content="md-business がこれまでに作ったもの、いま作っているもの、次に作るもの、版の番号の決まりと 1.0 の条件、続けるか止めるかを決める条件、そして作らないと決めているもの。">
 <link rel="canonical" href="https://meta-taro.github.io/md-business/roadmap/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="sitemap" type="application/xml" href="https://meta-taro.github.io/md-business/sitemap.xml">
+<link rel="alternate" type="text/markdown" href="https://meta-taro.github.io/md-business/llms.txt" title="llms.txt">
+<link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/roadmap/">
+<link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/roadmap/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="md-business">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://meta-taro.github.io/md-business/roadmap/">
+<meta property="og:title" content="ロードマップ — md-business">
+<meta property="og:description" content="md-business がこれまでに作ったもの、いま作っているもの、次に作るもの、版の番号の決まりと 1.0 の条件、続けるか止めるかを決める条件、そして作らないと決めているもの。">
+<meta property="og:image" content="https://meta-taro.github.io/md-business/og/roadmap.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="「ロードマップ」と書かれた md-business のカード">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ロードマップ — md-business">
+<meta name="twitter:description" content="md-business がこれまでに作ったもの、いま作っているもの、次に作るもの、版の番号の決まりと 1.0 の条件、続けるか止めるかを決める条件、そして作らないと決めているもの。">
+<meta name="twitter:image" content="https://meta-taro.github.io/md-business/og/roadmap.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16.png">
 <link rel="apple-touch-icon" href="../assets/favicon-128.png">
@@ -22,6 +48,7 @@
 </script>
 </head>
 <body>
+<a class="skip" href="#content">本文へ移動</a>
 
 <header class="doc-header">
   <div class="crumbs"><a href="../ja/">md-business</a> / ロードマップ</div>
@@ -31,7 +58,7 @@
     進行中の話は <a href="https://github.com/meta-taro/md-business/issues">Issue</a> にあります</div>
 </header>
 
-<main class="doc">
+<main id="content" class="doc">
 
 <section>
   <h2>済み</h2>
@@ -41,32 +68,57 @@
     <li><strong>AI エージェントとの接続。</strong>アプリに MCP サーバーが入っている。エージェントは文書を探し、読み、作り、検査し、検証シートを 1 行ずつ直せる。書き換えはその場で画面に出る。</li>
     <li><strong>提出物としての体裁。</strong>目次・見出しと図の参照・PDF のしおり・社外秘などの区分・社内版と提出版の作り分け。</li>
     <li><strong>直したところを追う。</strong>前の版との比較・修正履歴の書き方（CriticMarkup）・改訂履歴の抜けの検査・行を指す共有リンク。</li>
+    <li><strong>同じ文書を複数人で開く（最初の段）。</strong>同じファイルを開いている相手がどの行・どのセルにいるかが見える。</li>
+    <li><strong>調べ物の材料。</strong>通信の記録（HAR）・ログ・パケットキャプチャ・画像を、AI が根拠として読める。</li>
     <li><strong>ほかの入口。</strong>Chrome 拡張と VS Code 拡張で同じファイルをプレビューできる。</li>
   </ul>
 </section>
 
 <section>
-  <h2>いま</h2>
+  <h2>いま（デスクトップ 0.43.0）</h2>
+  <p>この版の主題は <strong>Markdown の同時編集</strong> です。主題が出来上がったところで 0.43.0 を出します。</p>
   <ul>
-    <li><strong>同じ文書を複数人で開く。</strong>最初の段として、同じファイルを開いている相手がどの行・どのセルにいるかを画面に出す。この段は文書を書き換えない。</li>
-    <li><strong>このサイト。</strong>何が出来るかを、実際の文書の例で見られるようにする。</li>
+    <li><strong>Markdown の同時編集。</strong>同じファイルを 2 人で開いて同時に書いても、どちらが書いた分も消えない。正本はファイルと Git のままにし、同時編集は開いている間だけの状態にする。部屋を選んで同じファイルを開くと、2 人の書いた分が混ざって残る。</li>
+    <li><strong>検証シートの同時編集。</strong>表は行とセルの形のまま分け合う。別々のセルを直せば両方の値が残り、同じセルを 2 人が直したときはどちらか一方の値だけが残る（文字は混ぜない）。行の追加・削除・並べ替えも相手に届く。</li>
+    <li><strong>2 台での確かめ。</strong>別々の PC で同じ部屋に入り、同じ文書を同時に直して確かめてから 0.43.0 を出す。</li>
   </ul>
 </section>
 
 <section>
   <h2>次</h2>
   <ul>
-    <li><strong>同時編集。</strong>居場所が安定したら、Markdown の同時編集、続いて検証シートの行単位の同時編集。正本はファイルと Git のままにし、同時編集は開いている間だけの状態にする。</li>
-    <li><strong>VS Code 拡張で文書を一覧する。</strong>ワークスペースにある業務文書を種別ごとに並べる。</li>
     <li><strong>インストーラへの署名。</strong>いまは起動時に「発行元不明」の警告が出る。</li>
+    <li><strong>VS Code 拡張で文書を一覧する。</strong>ワークスペースにある業務文書を種別ごとに並べる。</li>
   </ul>
 </section>
 
 <section>
   <h2>その後</h2>
   <ul>
-    <li><strong>調べ物の材料を増やす。</strong>通信の記録やログに加えて、パケットキャプチャや画像を AI が根拠として読めるようにする。</li>
     <li><strong>Google Sheets との往復。</strong>Workspace アドオンの審査が通り次第、Marketplace から入れられるようにする。</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="version-numbers">版の番号の決まり</h2>
+  <p>デスクトップアプリの版の番号は、何が変わったかを表します。Chrome 拡張と Workspace アドオンは番号を揃えない別の並びです。</p>
+  <ul>
+    <li><strong>PATCH（0.43.<em>1</em>）</strong>: 直しだけ。機能を足す版には使わない。</li>
+    <li><strong>MINOR（0.<em>43</em>.0）</strong>: 先に決めて上の「いま」に書いた主題が出来上がったとき。各版の主題は <a href="https://github.com/meta-taro/md-business/blob/main/apps/desktop/CHANGELOG.md">変更履歴</a> の版ごとに 1 行で書く。</li>
+    <li><strong>MAJOR（<em>1</em>.0.0）</strong>: 下の「1.0 の条件」がすべて満たされたとき。</li>
+    <li><strong>試しの版</strong>: <code>v0.43.0-rc.1</code> のように後ろに付けて出す。番号を使い切らず、自動更新では配らない。</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="one-point-zero">1.0 の条件</h2>
+  <p>次の 5 つがすべて満たされたら 1.0 にします。1.0 から先は、書いた文書と AI からの呼び方を 1.x の間変えないことを約束します。</p>
+  <ul>
+    <li>[x] <strong>自動更新。</strong>Windows（x64 / ARM64）と macOS で、アプリが新しい版を確かめて入れ替えられる。</li>
+    <li>[ ] <strong>Markdown の同時編集。</strong>同じファイルを 2 人が同時に書いても、どちらの書いた分も消えない。</li>
+    <li>[ ] <strong>検証シートの行単位の同時編集。</strong>同じシートの別の行を 2 人が同時に直せる。</li>
+    <li>[ ] <strong>インストーラへの署名。</strong>Windows で発行元が表示され、macOS で公証が通っている。</li>
+    <li>[ ] <strong>互換の約束を書いて確かめる。</strong>文書の形（7 種）と MCP のツール名・引数のうち、1.x の間変えないものを一覧にし、過去の版の雛形が今の版でも検査に通ることをテストで確かめている。</li>
   </ul>
 </section>
 
@@ -93,6 +145,7 @@
 
 <footer>
   &copy; meta-taro · MIT License · <a href="https://github.com/meta-taro/md-business">github.com/meta-taro/md-business</a>
+  <p class="site-analytics">このサイトは訪問の数を知るために Google アナリティクス（Cookie を使います）を使っています。止めるにはブラウザで Cookie を拒否するか、<a href="https://tools.google.com/dlpage/gaoptout">Google アナリティクス オプトアウト アドオン</a>を入れてください。<a href="../privacy/#site-analytics">解析と Cookie について詳しく</a></p>
 </footer>
 
 </body>

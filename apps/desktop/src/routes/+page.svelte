@@ -19,6 +19,7 @@
   import { previewZoom } from '$lib/preview/previewZoomState.svelte';
   import { bookMode } from '$lib/preview/bookModeState.svelte';
   import { attachBookReader, type BookReader } from '$lib/preview/bookReader';
+  import type { BookInkOptions } from '$lib/preview/bookInk';
   import {
     frameWidth,
     nextViewport,
@@ -62,12 +63,16 @@
   import { git } from '$lib/git/git.svelte';
   import { createPagePresence } from '$lib/presence/pagePresence';
   import { connectDesk } from '$lib/presence/deskBridge';
+  import { inkPayloadBudget } from '$lib/presence/deskLine';
   import { tauriDeskBridge } from '$lib/presence/tauriDeskBridge';
   import { documentName, type GitRemote } from '$lib/presence/documentName';
   import { loadRemotes } from '$lib/presence/gitRemotes';
   import { markdownPlace, repoRelativePath, tsvPlace, type GridCell } from '$lib/presence/pageBinding';
   import { lineMarks } from '$lib/presence/lineMarks';
   import { cellMarks } from '$lib/presence/cellMarks';
+  import { sourceAfterRemote, tableOfSource } from '$lib/presence/tableSource';
+  import type { TableSession } from '$lib/presence/tableSession';
+  import type * as Y from 'yjs';
   import TsvGrid from '$lib/tsv/TsvGrid.svelte';
   import DataTreeView from '$lib/data/DataTreeView.svelte';
   import ImageView from '$lib/image/ImageView.svelte';
@@ -83,6 +88,8 @@
   import { replaceFencedBlocks } from '$lib/markdown/fencedBlocks';
   import { loadZumenImages } from '$lib/preview/zumenBlocks';
   import { renderZumenSvg } from '$lib/preview/renderZumen';
+  import { loadAbcImages } from '$lib/preview/abcBlocks';
+  import { renderAbcSvg } from '$lib/preview/renderAbc';
   import { loadInlineImages, type InlineImageFailure } from '$lib/image/loadInlineImages';
   import { formatSize } from '$lib/components/fileInfo';
   import { isDataFile, readDataDocument } from '$lib/data/dataDocument';
@@ -341,8 +348,47 @@
     bookReader = attachBookReader(doc, {
       zoom: previewZoom.value,
       initialPage: lastBookPage,
+      hint: t('page.bookHint'),
       onPage: (state) => (lastBookPage = state.page),
+      ink: bookInkOptions(),
     });
+  }
+
+  // 書き込みは文書ごとに、本文の外（フォルダの .md-business/ink/）へ保存する。
+  // フォルダを開いていない文書は置き場所が決まらないので、ペンを出さない。
+  function bookInkOptions(): BookInkOptions | undefined {
+    const root = workspace.root;
+    const docRelPath = workspace.activePath;
+    if (root === null || docRelPath === null) return undefined;
+    return {
+      store: {
+        load: () => invoke<string | null>('read_ink', { root, docRelPath }),
+        save: (content) => invoke<void>('write_ink', { root, docRelPath, content }),
+      },
+      labels: {
+        pen: t('page.inkPen'),
+        highlighter: t('page.inkHighlighter'),
+        eraser: t('page.inkEraser'),
+        keep: t('page.inkKeep'),
+      },
+      // 残すを押したら、ページの線を段落に結び付けて本文の末尾へ書き足す（.md だけで持ち運べるように）。
+      // 書き出しは core を使うので、起動時に載せず押したときに読み込む。
+      keep: async (pages) => {
+        const { keepInk } = await import('$lib/preview/inkKeep');
+        const next = keepInk(workspace.source, pages);
+        if (next === workspace.source) return;
+        workspace.setSource(next);
+        debouncedSource = next;
+      },
+      // 部屋を選んでいれば、書いている線を同じ部屋・文書の相手へ流し、相手の線を重ねる。
+      share: presence
+        ? {
+            sender: presence.ink,
+            peerStrokes: (sheet) => presence.peerStrokes(sheet),
+            onChange: (listener) => presence.onInk(listener),
+          }
+        : undefined,
+    };
   }
 
   $effect(() => {
@@ -500,6 +546,26 @@
     });
   });
 
+  // 楽譜（`abc`）も同じ。組版の部品は大きいので、囲みが現れたときに初めて読む（renderAbc 側）。
+  let abcMarkup = $state<ReadonlyMap<string, string>>(new Map());
+  let abcGeneration = 0;
+  $effect(() => {
+    const source = debouncedSource;
+    const theme = themeController.value;
+    if (!shouldRenderPreview(paneState)) {
+      abcMarkup = new Map();
+      return;
+    }
+    const generation = ++abcGeneration;
+    void loadAbcImages(source, {
+      theme,
+      render: renderAbcSvg,
+      describe: (message) => t('abc.failed', { detail: message }),
+    }).then((result) => {
+      if (generation === abcGeneration) abcMarkup = result;
+    });
+  });
+
   // 前の版との突き合わせ。提出様式では直した箇所を赤字にする慣習があり、いまは人が手で塗って
   // いる。塗り忘れた行は「変えていない行」として相手へ渡るので、履歴から導き出して出す。
   // git を叩くので、比べると決めたときだけ読む。
@@ -522,11 +588,14 @@
   // 描くのは画像と図と表を埋めた本文。読めたものが 1 つも無ければ元の本文がそのまま返る。
   const previewSource = $derived(
     replaceFencedBlocks(
-      replaceDataBlocks(
-        replaceChartBlocks(inlineImages(sourceToRender(debouncedSource, proseCompareWith), inlineUrls), chartMarkup),
-        dataMarkup,
+      replaceFencedBlocks(
+        replaceDataBlocks(
+          replaceChartBlocks(inlineImages(sourceToRender(debouncedSource, proseCompareWith), inlineUrls), chartMarkup),
+          dataMarkup,
+        ),
+        zumenMarkup,
       ),
-      zumenMarkup,
+      abcMarkup,
     ),
   );
 
@@ -681,7 +750,11 @@
 
   // 居場所: 同じリポの同じ文書を開いている相手を、行・セルの印で見せる。
   // 置き先の無いフォルダ（git でない・remote が無い）では文書に名前が付かず、何も送らない。
-  const presence = browser ? createPagePresence((onGateway) => connectDesk(tauriDeskBridge, onGateway)) : null;
+  const presence = browser ? createPagePresence(
+        (onGateway) => connectDesk(tauriDeskBridge, onGateway),
+        Date.now,
+        inkPayloadBudget
+      ) : null;
   let remotes = $state<GitRemote[]>([]);
   let peerTick = $state(0);
   $effect(() => {
@@ -697,13 +770,65 @@
     };
   });
   $effect(() => presence?.onChange(() => peerTick++));
-  $effect(() => {
+  const presenceDoc = $derived.by(() => {
     const path = workspace.activePath;
-    presence?.open(path ? documentName(remotes, repoRelativePath(git.status.prefix, path)) : null);
+    return path ? documentName(remotes, repoRelativePath(git.status.prefix, path)) : null;
+  });
+  $effect(() => {
+    presence?.open(presenceDoc);
   });
   const peers = $derived.by(() => {
     void peerTick;
     return presence?.peers(git.branch ?? '') ?? [];
+  });
+  // 本文の同時編集: 部屋を選んでいて、Markdown を書ける状態のときだけ写しを分け合う。
+  // 文書・部屋・出入口が替わると写しは手放されて onChange が来るので、そこで分け合い直す。
+  let coEditText = $state.raw<Y.Text | null>(null);
+  $effect(() => {
+    void peerTick;
+    const path = workspace.activePath;
+    const writable = path !== null && /\.md$/i.test(path) && dataDoc === null && !sitePart;
+    if (!presence || !writable || presence.room() === null) {
+      coEditText = null;
+      return;
+    }
+    // 先に今の文書へ切り替えておく。開いた文書の effect より先に走ると、前の文書の写しを
+    // 返されてエディタの本文がそれで上書きされる。
+    presence.open(presenceDoc);
+    coEditText = untrack(() => presence.shareText(workspace.source));
+  });
+  // 検証シートの同時編集: 表は行とセルの形のまま分け合う。表・横のエディタ・元に戻す・外の書き込みの
+  // どれで本文が変わっても、ここで本文から表を読んで写しへ入れる（入口ごとに送ると漏れる）。
+  // 同じ表なら写しは書き換わらないので、相手から戻した本文で呼ばれても送り返さない。
+  let coEditTable = $state.raw<{ session: TableSession; columns: string[] } | null>(null);
+  $effect(() => {
+    void peerTick;
+    const path = workspace.activePath;
+    const shape = isTsv ? tableOfSource(debouncedSource) : null;
+    if (!presence || path === null || !/\.tsv$/i.test(path) || presence.room() === null || shape === null) {
+      coEditTable = null;
+      return;
+    }
+    presence.open(presenceDoc);
+    const session = presence.shareTable(shape.columns, shape.table);
+    session?.edit(shape.table);
+    // 同じ写しなら入れ替えない。入れ替えるたびに相手の書き換えの受け口を張り直すことになる。
+    if (session === null) coEditTable = null;
+    else if (untrack(() => coEditTable?.session) !== session) coEditTable = { session, columns: shape.columns };
+  });
+  $effect(() => {
+    const table = coEditTable;
+    if (table === null) return;
+    return table.session.onRemote(() => {
+      const current = untrack(() => workspace.source);
+      const next = sourceAfterRemote(current, table.columns, table.session);
+      if (next === current) return;
+      workspace.setSource(next);
+      debouncedSource = next;
+    });
+  });
+  $effect(() => {
+    workspace.coEditing = coEditText !== null || coEditTable !== null;
   });
   const editorPeerMarks = $derived(lineMarks(peers, source.split('\n').length));
   const gridPeerMarks = $derived(
@@ -1530,6 +1655,7 @@
         caret={editorCaret}
         onCursor={(line) => presence?.moveTo(markdownPlace(git.branch, line))}
         peerMarks={editorPeerMarks}
+        coEdit={coEditText}
       />
     {/await}
     <SearchBar pane="editor" />

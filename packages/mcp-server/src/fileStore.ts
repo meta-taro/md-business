@@ -119,6 +119,10 @@ export class FileDocumentStore implements DocumentStore {
     }
   }
 
+  async resolvePath(relativePath: string): Promise<string> {
+    return this.realPathWithin(this.absolute(relativePath));
+  }
+
   async read(relativePath: string): Promise<string> {
     return readFile(await this.realPathWithin(this.absolute(relativePath)), 'utf8');
   }

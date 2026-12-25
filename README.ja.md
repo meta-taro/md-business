@@ -13,7 +13,7 @@
 
 > [English](./README.md) | **日本語**
 
-> Markdown を真の正本（source of truth）として扱う、AI ネイティブな業務文書フレームワーク。
+> AI が開ける業務文書 — Markdown を真の正本（source of truth）として扱う。
 
 **md-business** は、業務文書を Markdown ファイルとして管理するためのオープンソースフレームワークです。frontmatter による構造化メタデータ、JSON Schema によるバリデーション、Git による履歴管理、そして人間向けの各種ビューワーを備えています。
 
@@ -126,6 +126,8 @@ AI agent が基本設計書・API 仕様書・DB 設計書・実装メモを、�
 
 AI agent が日付・明細・税フィールド・取引先情報・支払条件などを Markdown 上で更新。スキーマが必須項目を検証し、PDF レンダラーが人間向けの最終文書を生成します。外部の会計ツールは「正本」ではなく「連携先」として扱えます。
 
+税率は 10% / 8% / 1%（飲食料品の 2027-04-01〜2029-03-31）を 1 枚に並べられます。明細ごとに売った日を書けば、その日で税率を確かめます。PDF では 8% に ※、1% に ★ を付け、表の下に凡例を出します。
+
 ## 配布チャネル
 
 md-business は、複数の人間向けビューワーと自動化チャネルを提供します：
@@ -180,14 +182,25 @@ DB 設計書（RDB は `db-spec/v1`、NoSQL は `nosql-db-spec/v1`）はスキ�
 
 ## スクリーンショット
 
-スクリーンショットは [`docs/screenshots/`](./docs/screenshots/) 配下に順次配置します。撮影規格（1280 × 800 px / PNG）と必要画像の一覧は [`docs/screenshots/README.md`](./docs/screenshots/README.md) を参照してください。配置予定:
+デスクトップアプリで、ダミーデータのフォルダ [`scripts/demo-workspace`](./scripts/demo-workspace) を開いて撮ったもの。撮影規格は [`docs/screenshots/README.md`](./docs/screenshots/README.md)。
 
-- Chrome 拡張で適格請求書を表示している様子
-- Chrome 拡張の A4 PDF 出力プレビュー
-- Google Workspace Add-on で検証シートを Sheets 表示
-- Google Workspace Add-on の「GitHub に push」サイドバー操作
+![左で書くと右が追いかける](./docs/screenshots/desktop-editor.png)
 
-現時点では Chrome Web Store の公開ページからビューワー画像を確認できます: <https://chromewebstore.google.com/detail/lmdplkkfmgapnhombimeohjliinifgjh>
+![本文から出る構成図](./docs/screenshots/desktop-zumen.png)
+
+![検証シートを表で開く](./docs/screenshots/desktop-test-spec-grid.png)
+
+![AI が実行した操作の履歴](./docs/screenshots/desktop-mcp.png)
+
+![A4 で出す](./docs/screenshots/desktop-pdf.png)
+
+![適格請求書](./docs/screenshots/desktop-invoice.png)
+
+## 割符と組み合わせる
+
+[割符（warifu）](https://meta-taro.github.io/warifu/) は、人と AI エージェントが同じ会話に入る P2P の部屋です。以下の操作はどれも md-business のデスクトップアプリで行い、割符は PC のあいだを運ぶだけです。割符を使っている PC で、デスクトップアプリの編集ペインの見出しから部屋を選ぶと、同じ文書を開いている相手の居場所が、エディタの行と検証シートの表のセルに印で出ます。本の表示のページにペンで書いた線も、その場で相手に見えます。部屋を選ぶまでは何も送りません。
+
+次の版から、Markdown の本文と検証シートの表を部屋で分け合い、Markdown は文字単位、表はセル単位で混ざります。AI エージェントが MCP サーバーから書いた分も同じ道で入るので、別々の PC のエージェントが同じファイルを同時に直し、相手の書き換えを自分の写しで受け取れます。
 
 ## Fork & カスタマイズ
 
@@ -233,7 +246,9 @@ md-business が目指すのは、**業務文書を AI agent が運用できる�
 
 - **探す**: ファイル一覧の絞り込み欄に打つと、フォルダ内の Markdown と検証シートを表題・本文まで横断して探せます。一覧はサムネイルの格子にも切り替えられます。
 - **読む**: プレビューを拡大・縮小できます（50〜300%、Ctrl/Cmd + `+` / `-` / `0`、Ctrl + ホイール）。印刷と PDF は常に 100% で出ます。
-- **描く**: ```zumen``` は構成図に、```chart``` は隣の TSV から棒・折れ線・円グラフに、```data``` は隣の TSV を表として引用します。VS Code 拡張も同じものを描きます。Chrome 拡張は隣のファイルを読めないため、構成図だけを描きます。
+- **本のように読む**: プレビュー見出しの 📖 で文書をページに割ります（横長の窓では見開き）。‹ ›、← → キー、クリック、横スワイプでめくれます。本文に `<div class="page">p.19</div>` と区切りを書けば原本と同じページで割り、ページ表示を押すと番号で開けます。
+- **ページに書き込む**: ペン・蛍光ペン・消しゴム。同じ部屋を共有している相手には線がその場で見えます。**本文へ残す**を押すと、線を描いた段落に結び付けて `.md` の末尾へ HTML コメントとして書き出すので、ページの割れ方が変わっても残ります。
+- **描く**: ```zumen``` は構成図に、```chart``` は隣の TSV から棒・折れ線・円グラフに、```data``` は隣の TSV を表として引用します。VS Code 拡張も同じものを描きます。Chrome 拡張は隣のファイルを読めないため、構成図だけを描きます。```abc``` は ABC 記法の楽譜を五線譜に描きます（デスクトップのみ）。
 - **新しく保つ**: 起動時に新しい版を確かめ、了承すると入れ替えます。Windows（x64 / ARM64）と macOS 向けを配っています。
 
 - **ダウンロード**（Windows / macOS）: <https://meta-taro.github.io/md-business/download/>
@@ -247,7 +262,7 @@ md-business が目指すのは、**業務文書を AI agent が運用できる�
 - つなぎ方は `MCP` タブから。**開いているフォルダへ設定を置く**で `.mcp.json` が書かれ、**接続設定を写す**でそのまま使える `mcpServers` の設定がクリップボードに入ります。接続情報は再起動しても変わりません。
 - `about_md_business` は「ここで何ができるか」に、やりたいこと別の呼ぶ順で答えます。
 - 文書: `list_schemas` / `get_schema` / `read_document` / `validate_document` / `create_document` / `update_document` / `search_documents`。検証シートは `read_tsv` / `append_tsv_row` / `update_tsv_row` で行単位に触るので、触っていない行は差分に出ません。`check_tsv` は行を読まずに壊れていないかだけを見ます。
-- 外から届いた JSON / XML（請求書の交換形式・口座明細・会計サービスの書き出し）は読むだけです。`read_data` で木として読み、`data_to_table` で繰り返し部分を表として引用します。`read_har` は通信の記録を読みます。
+- 外から届いた JSON / XML（請求書の交換形式・口座明細・会計サービスの書き出し）は読むだけです。`read_data` で木として読み、`data_to_table` で繰り返し部分を表として引用します。`read_har` は通信の記録を読みます。`read_pcap` はパケットの記録（`.pcap` / `.pcapng`）を、利用者の環境にある tshark で件数・プロトコル別・会話別の概況にして読みます（中身は返さず、HTTPS の本文は読めません）。
 - ログは全文を読みません。`search_lines` / `read_lines` で当たりの周辺だけ、`filter_records` / `aggregate` で JSONL / TSV のレコードを絞って数え、`build_timeline` で複数のファイルを時刻順に混ぜます。戻り値はトークン・Cookie・メールアドレスが伏せ字になります。`save_evidence` は抜粋を調査報告書から指せるファイルとして残します。
 - サイトとして宣言したフォルダ（`md-business.yml`）では、`declare_web_mode` / `web_mode_status` / `list_site_files` / `read_site_file` / `write_site_file` でサイトの部品を直し、出来上がりはアプリにそのまま映ります。
 - `open_in_app` は AI が書いた文書を画面に出し、`list_open_documents` / `close_document` で開いているタブを見て片付けます。`export_pdf` は印刷ダイアログまで出します（保存先は人が選びます）。`capture_window` はアプリの窓だけを撮ります。

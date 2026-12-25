@@ -117,3 +117,26 @@ export function xssInvoice(): Invoice {
     totals: { subtotal: 100, tax: 10, total: 110 },
   };
 }
+
+/** 3 月締め・4 月発行。3 月に売った食料品は 8%、4 月に売った分は 1%。 */
+export function foodRateTransitionInvoice(): Invoice {
+  return {
+    schemaVersion: 'invoice/v1',
+    invoiceNumber: 'INV-2027-0004',
+    issueDate: '2027-04-10',
+    issuer: { name: '株式会社サンプル商事', registrationNumber: 'T9876543210987' },
+    recipient: { name: '株式会社サンプル小売', honorific: '御中' },
+    items: [
+      { name: '米（3月分）', quantity: 1, unitPrice: 5000, taxRate: 8, isReducedRate: true, date: '2027-03-28' },
+      { name: '米（4月分）', quantity: 1, unitPrice: 5000, taxRate: 1, isReducedRate: true, date: '2027-04-02' },
+      { name: '清酒', quantity: 1, unitPrice: 3000, taxRate: 10, date: '2027-04-02' },
+    ],
+    taxSummary: {
+      standard: { rate: 10, subtotal: 3000, tax: 300 },
+      reduced: { rate: 8, subtotal: 5000, tax: 400 },
+      reducedFood: { rate: 1, subtotal: 5000, tax: 50 },
+      exempt: { rate: 0, subtotal: 0, tax: 0 },
+    },
+    totals: { subtotal: 13000, tax: 750, total: 13750 },
+  };
+}

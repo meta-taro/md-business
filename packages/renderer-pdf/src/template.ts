@@ -93,12 +93,37 @@ function parseItemName(raw: string): { name: string; fontSize?: string } {
   };
 }
 
+// 8% と 1% が同じ請求書に並ぶ（売った日で税率が変わる）ので、印を分けて見分けられるようにする。
+const REDUCED_MARK = '※';
+const FOOD_MARK = '★';
+
+function reducedMarkOf(item: InvoiceItem): string {
+  if (item.taxRate === 1) return FOOD_MARK;
+  if (item.taxRate === 8 || item.isReducedRate) return REDUCED_MARK;
+  return '';
+}
+
+function renderMarkLegend(items: InvoiceItem[]): string {
+  const marks = new Set(items.map(reducedMarkOf));
+  const hasReduced = marks.has(REDUCED_MARK);
+  const hasFood = marks.has(FOOD_MARK);
+  if (!hasReduced && !hasFood) return '';
+  const lines: string[] = [];
+  if (hasReduced) lines.push(hasFood ? `${REDUCED_MARK}は軽減税率（8%）対象` : `${REDUCED_MARK}は軽減税率対象`);
+  if (hasFood) lines.push(`${FOOD_MARK}は軽減税率（1%）対象`);
+  return `<p class="mdb-invoice__mark-legend">${lines.map(escapeHtml).join('　')}</p>`;
+}
+
 function renderItemRow(item: InvoiceItem): string {
   const subtotal = item.quantity * item.unitPrice;
-  const reducedMark =
-    item.taxRate === 8 || item.isReducedRate
-      ? '<span class="reduced-mark" aria-label="軽減税率対象">※</span>'
-      : '';
+  const mark = reducedMarkOf(item);
+  const reducedMark = mark
+    ? `<span class="reduced-mark" aria-label="軽減税率対象">${mark}</span>`
+    : '';
+  // 売った日は年をまたがないことが多いので月日だけ。年は発行日から読める。
+  const soldOn = item.date
+    ? `<span class="item-date">${escapeHtml(item.date.slice(5).replace('-', '/'))}</span>`
+    : '';
   const unit = item.unit ? escapeHtml(item.unit) : '';
   const { name, fontSize } = parseItemName(item.name);
   // Inline style is the right tool here: per-row font-size overrides have no
@@ -107,7 +132,7 @@ function renderItemRow(item: InvoiceItem): string {
   const nameStyle = fontSize ? ` style="font-size:${fontSize}"` : '';
   return `
     <tr>
-      <td${nameStyle}>${reducedMark}${escapeHtml(name)}</td>
+      <td${nameStyle}>${reducedMark}${escapeHtml(name)}${soldOn}</td>
       <td class="numeric">${formatNumber(item.quantity)}</td>
       <td class="center">${unit}</td>
       <td class="numeric">${formatJpy(item.unitPrice)}</td>
@@ -286,6 +311,7 @@ export function renderInvoiceBody(invoice: Invoice, options: RenderInvoiceBodyOp
           ${itemsMarkup}
         </tbody>
       </table>
+      ${renderMarkLegend(invoice.items)}
 
       <section class="mdb-invoice__totals">
         <div class="mdb-invoice__tax-summary">
@@ -297,6 +323,7 @@ export function renderInvoiceBody(invoice: Invoice, options: RenderInvoiceBodyOp
             <tbody>
               ${renderTaxBucketRow('標準税率', invoice.taxSummary.standard)}
               ${renderTaxBucketRow('軽減税率', invoice.taxSummary.reduced)}
+              ${invoice.taxSummary.reducedFood ? renderTaxBucketRow('軽減税率', invoice.taxSummary.reducedFood) : ''}
               ${renderTaxBucketRow('非課税', invoice.taxSummary.exempt)}
             </tbody>
           </table>

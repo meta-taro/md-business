@@ -13,6 +13,7 @@
     collectFolderPaths,
     shouldClearFilter,
     decideTreeKey,
+    treeHasFile,
   } from '$lib/workspace/workspaceLogic';
   import { git } from '$lib/git/git.svelte';
   import { diffView } from '$lib/git/diffView.svelte';
@@ -607,6 +608,14 @@
     </div>
   {/if}
 
+  {#if workspace.root !== null && workspace.activePath !== null && workspace.tree.length > 0 && !treeHasFile(workspace.tree, workspace.activePath)}
+    <!-- 隠しフォルダ（.local など）やフォルダ外のファイルはツリーに行が無く、目印を付けられない。
+         在り処が分からなくならないよう、ツリーの上にパスを出す。 -->
+    <p class="outside" title={workspace.activePath}>
+      {t('tree.activeOutside')}<span class="outside-path">{workspace.activePath}</span>
+    </p>
+  {/if}
+
   {#if workspace.root === null}
     <!-- 空状態: フォルダ未選択 -->
     <div class="empty">
@@ -659,6 +668,8 @@
                  行の余白（--depth）は同じものを使う。 -->
             <div class="row renaming" style="--depth: {row.depth}">
               <span class="caret spacer" aria-hidden="true"></span>
+              <!-- 入力欄は利用者が「名前を変える」を選んだ直後にだけ出る。フォーカスが飛ぶのは
+                   その操作の結果なので、読み上げの利用者が置いていかれることはない。 -->
               <!-- svelte-ignore a11y_autofocus -->
               <input
                 class="rename-input"
@@ -1380,7 +1391,7 @@
 
   .ask-go {
     border-color: var(--accent-border, var(--border-strong));
-    color: var(--accent-fg, var(--text-primary));
+    color: var(--text-primary);
   }
 
   .tree {
@@ -1417,9 +1428,27 @@
     color: var(--text-primary);
   }
 
+  /* 開いているファイルの行。地色だけでは淡くて見落とすので、左端に帯を立てる。 */
   .row.active {
     background: var(--accent-subtle);
     color: var(--accent);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  .outside {
+    margin: 0 var(--space-3) var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    border-left: 3px solid var(--accent);
+    background: var(--accent-subtle);
+    color: var(--text-secondary);
+    font-size: var(--text-xs-size);
+    line-height: 1.5;
+  }
+
+  .outside-path {
+    display: block;
+    color: var(--accent);
+    overflow-wrap: anywhere;
   }
 
   /* クリック/キーボードで選択中の行。WebView 既定のフォーカス枠を打ち消し、
@@ -1629,6 +1658,7 @@
   /* 選択中はアクセント色を優先（マーク文字は色付けのまま桁だけ保つ）。 */
   .row.active .name {
     color: var(--accent);
+    font-weight: 600;
   }
 
   /* ── 右クリックコンテキストメニュー ───────────────────────────── */

@@ -142,6 +142,7 @@ const PREVIEW_ZOOM_STYLE = '<style>@media screen { html { zoom: var(--preview-zo
  *
  * 文書の CSS は body に幅や余白を付けていることがあるので、ここだけ `!important` で上書きする。
  * 切り替えは class だけで済むので、モードを変えても srcdoc を組み直さない（読んでいた位置が残る）。
+ * 原本のページの区切りがある文書は `mdb-sheets` も付き、段組みをやめて区切りごとの入れ物を横へ並べる。
  * 画面の上だけに効かせる（印刷＝PDF は今までどおり縦に流す）。
  */
 const BOOK_STYLE = `<style>@media screen {
@@ -167,10 +168,92 @@ html.mdb-book img, html.mdb-book svg, html.mdb-book video, html.mdb-book canvas 
   object-fit: contain;
   break-inside: avoid;
 }
-html.mdb-book .mdb-book-page {
-  position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%);
-  font: 12px/1.4 system-ui, sans-serif; opacity: .55; pointer-events: none;
+html.mdb-book.mdb-sheets body {
+  display: flex; align-items: stretch; gap: var(--book-gap);
+  column-count: auto;
 }
+html.mdb-book .mdb-sheet {
+  flex: 0 0 var(--sheet-width); width: var(--sheet-width);
+  height: 100%; overflow: hidden;
+}
+html.mdb-book .mdb-sheet-fit {
+  position: relative;
+  width: var(--sheet-base-width, 640px);
+  transform: scale(var(--sheet-scale, 1)); transform-origin: top left;
+}
+html.mdb-book .mdb-sheet-fit > svg.mdb-ink {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  max-width: none; max-height: none; overflow: visible; pointer-events: none;
+}
+html.mdb-book.mdb-inking .mdb-sheet-fit > svg.mdb-ink {
+  pointer-events: auto; touch-action: none; cursor: crosshair;
+}
+html.mdb-book svg.mdb-ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+html.mdb-book svg.mdb-ink path.mdb-ink-highlighter { opacity: .4; mix-blend-mode: multiply; }
+html.mdb-book .mdb-ink-bar {
+  position: fixed; top: 6px; right: 6px; display: flex; align-items: center; gap: 2px;
+  padding: 3px; border-radius: 8px; background: rgba(128,128,128,.14);
+  opacity: .6; transition: opacity .15s;
+}
+html.mdb-book .mdb-ink-bar:hover, html.mdb-book.mdb-inking .mdb-ink-bar { opacity: 1; }
+html.mdb-book .mdb-ink-bar button {
+  box-sizing: border-box; display: grid; place-items: center; margin: 0;
+  width: 28px; height: 28px; padding: 0; border: none; border-radius: 6px;
+  background: transparent; color: inherit; cursor: pointer;
+}
+html.mdb-book .mdb-ink-bar button:hover { background: rgba(128,128,128,.2); }
+html.mdb-book .mdb-ink-bar button[aria-pressed="true"] { background: rgba(128,128,128,.34); }
+html.mdb-book .mdb-ink-bar button svg { width: 18px; height: 18px; max-height: none; }
+html.mdb-book .mdb-ink-bar .mdb-ink-color::before {
+  content: ''; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--ink-color); box-shadow: 0 0 0 1px rgba(128,128,128,.5);
+}
+html.mdb-book .mdb-ink-bar .mdb-ink-color[aria-pressed="true"]::before {
+  box-shadow: 0 0 0 2px Canvas, 0 0 0 3.5px var(--ink-color);
+}
+html.mdb-book .mdb-sheet div.page {
+  margin: 0 0 .6em; font: 600 12px/1.4 system-ui, sans-serif; opacity: .55;
+}
+html.mdb-book .mdb-book-page {
+  position: fixed; left: 50%; bottom: 4px; transform: translateX(-50%);
+  margin: 0; padding: 2px 10px; border: none; border-radius: 6px;
+  background: transparent; color: inherit;
+  font: 12px/1.4 system-ui, sans-serif; opacity: .55; cursor: pointer;
+}
+html.mdb-book .mdb-book-page:hover { opacity: 1; background: rgba(128,128,128,.18); }
+html.mdb-book .mdb-book-jump {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+  box-sizing: border-box; width: 120px; padding: 4px 8px;
+  border: 1px solid rgba(128,128,128,.5); border-radius: 6px;
+  background: Canvas; color: CanvasText; font: 13px/1.4 system-ui, sans-serif;
+}
+html.mdb-book .mdb-book-jump[aria-invalid="true"] { border-color: #d33; }
+html.mdb-book .mdb-book-jump[hidden] { display: none; }
+html.mdb-book .mdb-book-prev, html.mdb-book .mdb-book-next {
+  position: fixed; top: 50%; transform: translateY(-50%);
+  box-sizing: border-box; display: block; margin: 0;
+  width: 32px; height: 56px; padding: 0; border: none; border-radius: 8px;
+  background: rgba(128,128,128,.14); color: inherit; opacity: .6; cursor: pointer;
+  transition: opacity .15s, background .15s;
+}
+html.mdb-book .mdb-book-prev::before, html.mdb-book .mdb-book-next::before {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  width: 10px; height: 10px; border: solid currentColor; border-width: 2px 2px 0 0;
+}
+html.mdb-book .mdb-book-prev::before { transform: translate(-30%, -50%) rotate(-135deg); }
+html.mdb-book .mdb-book-next::before { transform: translate(-70%, -50%) rotate(45deg); }
+html.mdb-book .mdb-book-prev { left: 4px; }
+html.mdb-book .mdb-book-next { right: 4px; }
+html.mdb-book .mdb-book-prev:hover, html.mdb-book .mdb-book-next:hover { opacity: 1; background: rgba(128,128,128,.28); }
+html.mdb-book .mdb-book-prev[hidden], html.mdb-book .mdb-book-next[hidden] { display: none; }
+html.mdb-book .mdb-book-hint {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(0,0,0,.72); color: #fff;
+  font: 13px/1.4 system-ui, sans-serif; pointer-events: none;
+  animation: mdb-book-hint 6s ease forwards;
+}
+@keyframes mdb-book-hint { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 }</style>`;
 
 /**

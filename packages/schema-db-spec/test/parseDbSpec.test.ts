@@ -12,7 +12,7 @@ const JAPANESE_MD = `---
 エンジン: PostgreSQL
 作成者:
   - 名前: 山田
-    役割: PdM
+    役割: PM
 テーブル:
   - 名前: users
     説明: 利用者

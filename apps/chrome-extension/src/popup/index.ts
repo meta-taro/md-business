@@ -2,6 +2,7 @@ import '../shared/polyfills.js';
 import { createDefaultRegistry } from '../plugins/index.js';
 import { STORAGE_KEY, type ViewerPayload } from '../shared/storage.js';
 import { isOpenableFileName } from '../shared/tsv.js';
+import { activateOnKey } from '../shared/keyActivate.js';
 
 const registry = createDefaultRegistry();
 
@@ -149,6 +150,7 @@ function wireDropzone(): void {
   const dropzone = document.getElementById('mdb-dropzone');
   const input = document.getElementById('mdb-file') as HTMLInputElement | null;
   if (!dropzone || !input) return;
+  activateOnKey(dropzone, () => input.click());
 
   input.addEventListener('change', () => {
     const file = input.files?.[0];

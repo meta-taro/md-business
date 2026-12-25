@@ -19,6 +19,7 @@ import {
 } from './revisions.js';
 import type { RevisionView } from './revisions.js';
 import { remarkInlineMarks } from './inlineMarks.js';
+import { remarkPageBreaks } from './pageBreaks.js';
 import { rehypeToc, TOC_LABEL } from './toc.js';
 
 /**
@@ -469,6 +470,7 @@ function buildProcessor({ lang, rawHtml, highlight, toc }: ProcessorSettings) {
     .use(remarkCjkFriendly)
     .use(remarkCjkFriendlyGfmStrikethrough)
     .use(remarkInlineMarks({ highlight }))
+    .use(remarkPageBreaks)
     .use(remarkRehype, {
       allowDangerousHtml: rawHtml,
       footnoteLabel: FOOTNOTE_LABEL[lang] ?? FOOTNOTE_LABEL['ja']!,

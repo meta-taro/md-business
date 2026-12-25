@@ -51,6 +51,11 @@ jobs:
       - name: Test scripts
         run: pnpm test:scripts
 
+      # 公開サイトの全ページを実際のブラウザで描き、axe で読みやすさの違反が無いかを見る。
+      # 色の重なりや配置は HTML を読むだけでは分からないため。
+      - name: Accessibility (axe)
+        run: pnpm test:axe
+
       - name: Build
         run: pnpm build
 

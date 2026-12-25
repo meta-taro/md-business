@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NQTG8SG4W4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-NQTG8SG4W4');
+</script>
+<meta name="google-site-verification" content="rkE2Mg0ghcZ-H_UVv6_2hvQBgS3XpRj09SdzxDdAQlQ" />
 <title>md-business — business documents your AI agent can actually open</title>
-<meta name="description" content="Invoices, specifications, test sheets, API and database designs and investigation reports as Markdown with JSON Schema validation. People read PDF and Sheets; AI agents read, edit, validate and diff the same file. Desktop app with a built-in MCP server. MIT.">
+<meta name="description" content="Business documents your AI agent can actually open: invoices, specifications, test sheets, API and database designs and investigation reports as Markdown with JSON Schema validation. People read PDF and Sheets; AI agents read, edit, validate and diff the same file. Desktop app with a built-in MCP server. MIT.">
 <link rel="canonical" href="https://meta-taro.github.io/md-business/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="sitemap" type="application/xml" href="https://meta-taro.github.io/md-business/sitemap.xml">
+<link rel="alternate" type="text/markdown" href="https://meta-taro.github.io/md-business/llms.txt" title="llms.txt">
 <link rel="alternate" hreflang="en" href="https://meta-taro.github.io/md-business/">
 <link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/ja/">
 <link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/">
@@ -15,13 +26,15 @@
 <meta property="og:locale:alternate" content="ja_JP">
 <meta property="og:url" content="https://meta-taro.github.io/md-business/">
 <meta property="og:title" content="md-business — business documents your AI agent can actually open">
-<meta property="og:description" content="Invoices, specifications, test sheets, API and database designs and investigation reports as Markdown. People read PDF and Sheets; agents read and edit the same file.">
-<meta property="og:image" content="https://meta-taro.github.io/md-business/screenshots/desktop-invoice.png">
-<meta property="og:image:alt" content="A qualified invoice open in the md-business desktop app, with the file tree on the left and the rendered document on the right.">
+<meta property="og:description" content="Business documents your AI agent can actually open: invoices, specifications, test sheets, API and database designs and investigation reports as Markdown. People read PDF and Sheets; agents read and edit the same file.">
+<meta property="og:image" content="https://meta-taro.github.io/md-business/og/top.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="md-business card reading &quot;business documents your AI agent can actually open&quot;">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="md-business — business documents your AI agent can actually open">
-<meta name="twitter:description" content="Invoices, specifications, test sheets, API and database designs and investigation reports as Markdown. People read PDF and Sheets; agents read and edit the same file.">
-<meta name="twitter:image" content="https://meta-taro.github.io/md-business/screenshots/desktop-invoice.png">
+<meta name="twitter:description" content="Business documents your AI agent can actually open: invoices, specifications, test sheets, API and database designs and investigation reports as Markdown. People read PDF and Sheets; agents read and edit the same file.">
+<meta name="twitter:image" content="https://meta-taro.github.io/md-business/og/top.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="apple-touch-icon" href="assets/favicon-128.png">
@@ -32,7 +45,7 @@
   "@type": "SoftwareApplication",
   "name": "md-business",
   "url": "https://meta-taro.github.io/md-business/",
-  "description": "Write invoices, specifications, test sheets, API and database designs and investigation reports as Markdown checked against JSON Schema. People read PDF and Sheets; AI agents read, edit and validate the same file through the built-in MCP server.",
+  "description": "Business documents your AI agent can actually open: write invoices, specifications, test sheets, API and database designs and investigation reports as Markdown checked against JSON Schema. People read PDF and Sheets; AI agents read, edit and validate the same file through the built-in MCP server.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Windows, macOS",
   "offers": {
@@ -40,6 +53,7 @@
     "price": "0",
     "priceCurrency": "USD"
   },
+  "isAccessibleForFree": true,
   "downloadUrl": "https://meta-taro.github.io/md-business/download/",
   "softwareHelp": "https://meta-taro.github.io/md-business/manual/",
   "screenshot": "https://meta-taro.github.io/md-business/screenshots/desktop-invoice.png",
@@ -101,8 +115,18 @@
   ]
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "md-business",
+  "url": "https://meta-taro.github.io/md-business/",
+  "inLanguage": "en"
+}
+</script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 
 <header class="hero">
   <div class="mark">
@@ -128,7 +152,7 @@
   </div>
 </header>
 
-<main>
+<main id="content">
 
 <figure class="shot hero-shot">
   <img src="screenshots/desktop-invoice.png"
@@ -163,7 +187,7 @@
 
 <section>
   <h2>How it fits together</h2>
-<pre><code>Markdown                         ← the source of truth. One file per document.
+<pre tabindex="0"><code>Markdown                         ← the source of truth. One file per document.
    ↓
 JSON Schema validation           ← a broken invoice fails before anyone signs it
    ↓
@@ -227,7 +251,7 @@ PDF · Sheets · Chrome · desktop  ← how people actually read it</code></pre>
 
   <figure class="shot">
     <img src="screenshots/desktop-pdf.png" loading="lazy"
-         alt="The print dialog over the invoice, set to save as PDF, with the A4 page preview on the right showing the finished invoice: issuer and recipient blocks, line items, the per-rate tax breakdown, the total and the bank transfer details."
+         alt="The print dialog over the invoice, set to save as PDF, with the A4 page preview on the right showing the finished invoice: issuer and recipient blocks, line items, the per-rate tax breakdown (10% / 8% / 1%), the total and the bank transfer details."
          width="1600" height="1000">
     <figcaption>
       Print to A4 when the document is done. The page comes out as it looked on screen — there is no
@@ -285,8 +309,9 @@ PDF · Sheets · Chrome · desktop  ← how people actually read it</code></pre>
       <p>
         Standalone viewer and editor (Tauri 2 + SvelteKit). Purpose-built viewers for each document type,
         live split-view editing, A4 PDF export, self-updating. Search titles and bodies across the folder,
-        switch the file list to thumbnails, zoom the preview, and draw <code>zumen</code>, <code>chart</code>
-        and <code>data</code> blocks. A built-in MCP server lets an AI client
+        switch the file list to thumbnails, zoom the preview, read it as a book with facing pages and write on the pages
+        (the marks can be kept in the <code>.md</code>), and draw <code>zumen</code>, <code>chart</code>,
+        <code>data</code> and <code>abc</code> (sheet music) blocks. A built-in MCP server lets an AI client
         (Claude Code, Claude Desktop, Cursor, Cline, …) read and write the documents in the folder you
         have open — from the MCP tab, add the settings to the open folder or copy them into your client once.
         <br>
@@ -362,6 +387,38 @@ PDF · Sheets · Chrome · desktop  ← how people actually read it</code></pre>
 </section>
 
 <section>
+  <h2>Better with warifu</h2>
+  <div class="pair">
+    <img class="pair-icon" src="assets/warifu-icon.png" width="72" height="72"
+         alt="warifu icon: a wooden tally stick split in two along a zigzag line, on beige.">
+    <div class="pair-body">
+      <h3><a href="https://meta-taro.github.io/warifu/">warifu</a> — people and AI agents in the same room, with no server in between</h3>
+      <p>
+        A peer-to-peer room for people and AI agents. Only the machines you hand a key to can join,
+        and agents on different PCs talk to each other directly instead of through a person.
+      </p>
+    </div>
+  </div>
+  <p>
+    <b>See who is where.</b> On a PC running warifu, pick a room in the editor header of the md-business desktop app
+    and the people who have the
+    same document open show up as marks on their line in the editor and on their cell in the test-sheet grid.
+    Pen strokes on a book page appear on the other side as you draw. Nothing is sent until you pick a room.
+  </p>
+  <p>
+    <b>Edit the same document together — agents included.</b> In the next version, the Markdown body and the
+    test-sheet grid are shared through the room: you each edit your own copy and the edits merge, character by
+    character in Markdown and cell by cell in the grid. What an AI agent writes through the MCP server goes in the
+    same way, so an agent on one PC and an agent on another can work on the same file at once, and each sees the
+    other's change in its own copy.
+  </p>
+  <p class="note">
+    Everything here is done in the md-business desktop app; warifu only carries it between PCs. Shared editing is
+    not in a released version yet. Seeing each other's position and pen strokes is available now.
+  </p>
+</section>
+
+<section>
   <h2>Not there yet</h2>
   <ul>
     <li><strong>The Google Workspace add-on is still under review</strong>, so the Sheets round trip cannot be installed from the Marketplace.</li>
@@ -406,6 +463,7 @@ PDF · Sheets · Chrome · desktop  ← how people actually read it</code></pre>
 
 <footer>
   &copy; meta-taro · MIT License · <a href="https://github.com/meta-taro/md-business">github.com/meta-taro/md-business</a>
+  <p class="site-analytics">This site uses Google Analytics, which sets cookies, to count visits. To opt out, block cookies in your browser or install the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out add-on</a>. <a href="privacy/#site-analytics">More about analytics and cookies</a></p>
 </footer>
 
 </body>

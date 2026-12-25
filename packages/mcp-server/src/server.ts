@@ -23,6 +23,8 @@ import { readTsv, checkTsv, appendTsvRow, updateTsvRow } from './tsvTools.js';
 import { readData, type ReadDataOptions } from './dataTools.js';
 import { dataToTable, type DataToTableOptions } from './dataToTable.js';
 import { readHar, type ReadHarInput } from './harTools.js';
+import { readPcap, readPcapView, READ_PCAP_MAX_LIMIT, type ReadPcapInput } from './pcapTools.js';
+import { toWiresharkPlatform } from './wireshark.js';
 import { searchLines, readLines, type SearchLinesInput, type ReadLinesInput } from './logTools.js';
 import { filterRecords, type FilterRecordsInput, type Condition } from './records.js';
 import { aggregate, type AggregateInput } from './aggregate.js';
@@ -120,6 +122,13 @@ function instructionsBody(screen: string, canOpen: boolean): string {
   ステータス別・ホスト別・遅い順）と一覧、index を指せばその 1 件の中身。
   応答本文は既定で返らないので、要るときだけ \`includeBody\` を付ける。
   「繋ぐと失敗する」の調べ物は、コードを読む前にここで失敗した往復を特定する。
+- パケットの記録（\`.pcap\` / \`.pcapng\`）は **read_pcap** で概況（件数・期間・プロトコル別・
+  エンドポイント別・会話別）にして読む。解析には利用者の環境にある tshark を使う
+  （無ければ入れ方が返る）。パケットの中身は返さず、HTTPS の本文はそもそも読めない。
+  大きいときは \`filter\`（tshark の表示フィルタ）で範囲を絞る。
+  概況で当たりを付けたら \`view\`（\`http\` / \`dns\` / \`tls\` / \`tcp\`）で、その観点に当たる
+  パケットを 1 行ずつ抜き出す（HTTP は方法・ホスト・URI・応答コード、DNS は問い合わせ名と答え、
+  TLS は行き先の名前と警告、TCP は再送や切断）。Authorization / Cookie はそもそも取らない。
 - ログ（\`.log\` / \`.jsonl\` など）は業務文書ではないが、**全文を読み込まない**。
   **search_lines** で当たりを付け、**read_lines** で周辺だけ読む。1 行 1 レコードの形
   （JSONL / TSV）なら **filter_records** で条件を付けて絞り、**aggregate** で
@@ -716,6 +725,47 @@ export function createServer(store: DocumentStore, options: CreateServerOptions 
       }
       const r = await readHar(store, input);
       emit('read_har', args.path, r);
+      return jsonResult(r, !r.ok);
+    },
+  );
+
+  // PCAP は自前で読まず、利用者の環境の tshark に解析させる。返すのは概況だけ。
+  server.registerTool(
+    'read_pcap',
+    {
+      description:
+        'PCAP / PCAPNG（パケットの記録・Wireshark や tcpdump が書き出す）を概況にして読む。件数・大きさ・期間・プロトコル別・エンドポイント別・会話別を返し、パケットの中身と PCAP そのものは返さない。解析には利用者の環境にある tshark / capinfos を使い、無ければ入れ方を返す。HTTPS（TLS）の本文は暗号化されているため読めない。ファイルの SHA-256 と使ったフィルタを添え、戻り値には伏せ字がかかる。大きいキャプチャは filter で範囲を絞る。view を付けると概況の代わりに、その観点（http / dns / tls / tcp）に当たるパケットを 1 行ずつ返す（Authorization / Cookie の欄は取らない）。',
+      inputSchema: {
+        path: z.string().describe('ワークスペース相対パス（例 investigations/通信.pcapng）'),
+        filter: z
+          .string()
+          .optional()
+          .describe('tshark の表示フィルタ（例 tcp.port == 443 / ip.addr == 10.0.0.2）。省略すると全体'),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(READ_PCAP_MAX_LIMIT)
+          .optional()
+          .describe(`エンドポイント別・会話別（view のときは行）に返す件数（1〜${READ_PCAP_MAX_LIMIT}）。省略時は 20`),
+        view: z
+          .enum(['http', 'dns', 'tls', 'tcp'])
+          .optional()
+          .describe(
+            '観点別に抜き出す（http: 要求と応答 / dns: 問い合わせと答え / tls: 行き先の名前と警告 / tcp: 再送や切断）。省略すると概況',
+          ),
+      },
+    },
+    async (args) => {
+      const input: ReadPcapInput = { path: args.path };
+      if (args.filter !== undefined) input.filter = args.filter;
+      if (args.limit !== undefined) input.limit = args.limit;
+      const deps = { platform: toWiresharkPlatform(process.platform) };
+      const r =
+        args.view === undefined
+          ? await readPcap(store, input, deps)
+          : await readPcapView(store, { ...input, view: args.view }, deps);
+      emit('read_pcap', args.path, r);
       return jsonResult(r, !r.ok);
     },
   );

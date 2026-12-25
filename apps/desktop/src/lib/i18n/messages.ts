@@ -214,6 +214,7 @@ export interface Messages {
   'tree.expandExplorer': string;
   'tree.collapseExplorer': string;
   'tree.explorer': string;
+  'tree.activeOutside': string;
   'tree.viewGrid': string;
   'tree.viewTree': string;
   'tree.gridTrail': string;
@@ -468,6 +469,11 @@ export interface Messages {
   'page.gridFullscreenBtn': string;
   'page.gridRestoreBtn': string;
   'page.previewBookTitle': string;
+  'page.bookHint': string;
+  'page.inkPen': string;
+  'page.inkHighlighter': string;
+  'page.inkEraser': string;
+  'page.inkKeep': string;
   'page.previewScrollTitle': string;
   'page.previewBookBtn': string;
   'page.previewScrollBtn': string;
@@ -603,6 +609,7 @@ export interface Messages {
   'chart.unreadableCells': string;
   // 構成図（zumen ブロック）
   'zumen.failed': string;
+  'abc.failed': string;
 
   // 本文に置いたデータの囲み（```data）。開いた .json / .xml の画面（data.*）とは別。
   'dataBlock.failed': string;
@@ -938,6 +945,7 @@ const en: Messages = {
   'tree.expandExplorer': 'Open explorer',
   'tree.collapseExplorer': 'Collapse explorer',
   'tree.explorer': 'Explorer',
+  'tree.activeOutside': 'The open file is in a folder the tree does not show:',
   'tree.viewGrid': 'Show thumbnails',
   'tree.viewTree': 'Show tree',
   'tree.gridTrail': 'Folder path',
@@ -1197,6 +1205,11 @@ const en: Messages = {
   'page.gridFullscreenBtn': '⤢ Fullscreen',
   'page.gridRestoreBtn': '↙ Back to split',
   'page.previewBookTitle': 'Read as a book: turn pages with ← → or a click',
+  'page.bookHint': 'Turn pages with ‹ ›, the ← → keys, or a swipe',
+  'page.inkPen': 'Pen',
+  'page.inkHighlighter': 'Highlighter',
+  'page.inkEraser': 'Eraser',
+  'page.inkKeep': 'Keep in document',
   'page.previewScrollTitle': 'Back to the scrolling view',
   'page.previewBookBtn': '📖 Book',
   'page.previewScrollBtn': '↕ Scroll',
@@ -1331,6 +1344,7 @@ const en: Messages = {
   'chart.unreadableCells': '{raw} cell(s) did not read as a number and were left blank in the chart.',
   // 構成図（zumen ブロック）
   'zumen.failed': 'Could not draw the diagram. {detail}',
+  'abc.failed': 'Could not draw the sheet music. {detail}',
 
   'dataBlock.failed': 'Could not build the table. {detail}',
   'dataBlock.atLine': 'Line {line}: {detail}',
@@ -1664,6 +1678,7 @@ const ja: Messages = {
   'tree.expandExplorer': 'エクスプローラーを開く',
   'tree.collapseExplorer': 'エクスプローラーを畳む',
   'tree.explorer': 'エクスプローラー',
+  'tree.activeOutside': '開いているファイルは、ツリーに出ないフォルダにあります:',
   'tree.viewGrid': 'サムネイルで表示',
   'tree.viewTree': 'ツリーで表示',
   'tree.gridTrail': 'フォルダの場所',
@@ -1921,6 +1936,11 @@ const ja: Messages = {
   'page.gridFullscreenBtn': '⤢ 全画面',
   'page.gridRestoreBtn': '↙ 分割に戻す',
   'page.previewBookTitle': '本のように読む（← → やクリックでめくる）',
+  'page.bookHint': '‹ › や ← → キー、横スワイプでめくれます',
+  'page.inkPen': 'ペン',
+  'page.inkHighlighter': '蛍光ペン',
+  'page.inkEraser': '消しゴム',
+  'page.inkKeep': '本文へ残す',
   'page.previewScrollTitle': '縦に流れる表示へ戻す',
   'page.previewBookBtn': '📖 本',
   'page.previewScrollBtn': '↕ 縦',
@@ -2053,6 +2073,7 @@ const ja: Messages = {
   'chart.unreadableCells': '数として読めないセルが {raw} 個ありました。その分は図では空けてあります。',
   // 構成図（zumen ブロック）
   'zumen.failed': '構成図を描けません。{detail}',
+  'abc.failed': '楽譜を描けません。{detail}',
 
   'dataBlock.failed': 'データを表にできません。{detail}',
   'dataBlock.atLine': '{line} 行目: {detail}',
@@ -2380,6 +2401,7 @@ const zh: Messages = {
   'tree.expandExplorer': '打开资源管理器',
   'tree.collapseExplorer': '折叠资源管理器',
   'tree.explorer': '资源管理器',
+  'tree.activeOutside': '打开的文件位于树中不显示的文件夹:',
   'tree.viewGrid': '以缩略图显示',
   'tree.viewTree': '以树状显示',
   'tree.gridTrail': '文件夹位置',
@@ -2634,6 +2656,11 @@ const zh: Messages = {
   'page.gridFullscreenBtn': '⤢ 全屏',
   'page.gridRestoreBtn': '↙ 返回分屏',
   'page.previewBookTitle': '像书一样阅读（用 ← → 或点击翻页）',
+  'page.bookHint': '用 ‹ ›、← → 键或横向滑动翻页',
+  'page.inkPen': '笔',
+  'page.inkHighlighter': '荧光笔',
+  'page.inkEraser': '橡皮擦',
+  'page.inkKeep': '保存到文档',
   'page.previewScrollTitle': '回到纵向滚动显示',
   'page.previewBookBtn': '📖 书本',
   'page.previewScrollBtn': '↕ 滚动',
@@ -2766,6 +2793,7 @@ const zh: Messages = {
   'chart.unreadableCells': '有 {raw} 个单元格无法作为数字读取，图中相应位置留空。',
   // 構成図（zumen ブロック）
   'zumen.failed': '无法绘制结构图。{detail}',
+  'abc.failed': '无法绘制乐谱。{detail}',
 
   'dataBlock.failed': '无法将数据转成表格。{detail}',
   'dataBlock.atLine': '第 {line} 行：{detail}',
@@ -3093,6 +3121,7 @@ const ko: Messages = {
   'tree.expandExplorer': '탐색기 열기',
   'tree.collapseExplorer': '탐색기 접기',
   'tree.explorer': '탐색기',
+  'tree.activeOutside': '열린 파일은 트리에 표시되지 않는 폴더에 있습니다:',
   'tree.viewGrid': '썸네일로 보기',
   'tree.viewTree': '트리로 보기',
   'tree.gridTrail': '폴더 위치',
@@ -3350,6 +3379,11 @@ const ko: Messages = {
   'page.gridFullscreenBtn': '⤢ 전체 화면',
   'page.gridRestoreBtn': '↙ 분할로 복귀',
   'page.previewBookTitle': '책처럼 읽기 (← → 또는 클릭으로 넘기기)',
+  'page.bookHint': '‹ ›, ← → 키 또는 가로 스와이프로 넘길 수 있습니다',
+  'page.inkPen': '펜',
+  'page.inkHighlighter': '형광펜',
+  'page.inkEraser': '지우개',
+  'page.inkKeep': '문서에 남기기',
   'page.previewScrollTitle': '세로 스크롤 보기로 돌아가기',
   'page.previewBookBtn': '📖 책',
   'page.previewScrollBtn': '↕ 스크롤',
@@ -3482,6 +3516,7 @@ const ko: Messages = {
   'chart.unreadableCells': '숫자로 읽지 못한 칸이 {raw}개 있어 차트에서는 비워 두었습니다.',
   // 構成図（zumen ブロック）
   'zumen.failed': '구성도를 그릴 수 없습니다. {detail}',
+  'abc.failed': '악보를 그릴 수 없습니다. {detail}',
 
   'dataBlock.failed': '데이터를 표로 만들 수 없습니다. {detail}',
   'dataBlock.atLine': '{line}번째 줄: {detail}',

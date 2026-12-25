@@ -3,9 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NQTG8SG4W4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-NQTG8SG4W4');
+</script>
 <title>User guide — md-business desktop app</title>
 <meta name="description" content="How to use the md-business desktop app: open a folder of Markdown documents, edit with live preview, create invoices and test sheets, and export A4 PDFs.">
 <link rel="canonical" href="https://meta-taro.github.io/md-business/manual/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="sitemap" type="application/xml" href="https://meta-taro.github.io/md-business/sitemap.xml">
+<link rel="alternate" type="text/markdown" href="https://meta-taro.github.io/md-business/llms.txt" title="llms.txt">
+<link rel="alternate" hreflang="en" href="https://meta-taro.github.io/md-business/manual/">
+<link rel="alternate" hreflang="ja" href="https://meta-taro.github.io/md-business/manual/ja/">
+<link rel="alternate" hreflang="x-default" href="https://meta-taro.github.io/md-business/manual/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="md-business">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://meta-taro.github.io/md-business/manual/">
+<meta property="og:title" content="User guide — md-business desktop app">
+<meta property="og:description" content="How to use the md-business desktop app: open a folder of Markdown documents, edit with live preview, create invoices and test sheets, and export A4 PDFs.">
+<meta property="og:image" content="https://meta-taro.github.io/md-business/og/manual.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="md-business card reading &quot;User guide&quot;">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="User guide — md-business desktop app">
+<meta name="twitter:description" content="How to use the md-business desktop app: open a folder of Markdown documents, edit with live preview, create invoices and test sheets, and export A4 PDFs.">
+<meta name="twitter:image" content="https://meta-taro.github.io/md-business/og/manual.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16.png">
 <link rel="apple-touch-icon" href="../assets/favicon-128.png">
@@ -13,7 +40,6 @@
 <style>
   /* Manual-specific helpers reusing the shared style.css variables. */
   .langbar { font-size: 0.88rem; margin-top: 10px; }
-  .langbar a { text-decoration: none; }
   .langbar .sep { color: var(--line); margin: 0 8px; }
   .langbar .current { color: var(--ink); font-weight: 600; }
   main.doc ol { padding-left: 1.4em; }
@@ -25,9 +51,21 @@
     font-size: 0.85em; background: var(--bg-soft); border: 1px solid var(--line);
     border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; white-space: nowrap;
   }
+  @media (max-width: 30rem) { kbd { white-space: normal; } }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "md-business", "item": "https://meta-taro.github.io/md-business/" },
+    { "@type": "ListItem", "position": 2, "name": "User guide", "item": "https://meta-taro.github.io/md-business/manual/" }
+  ]
+}
+</script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 
 <header class="doc-header">
   <div class="crumbs"><a href="../">md-business</a> / User guide</div>
@@ -36,7 +74,7 @@
   <div class="langbar"><span class="current">English</span><span class="sep">·</span><a href="ja/">日本語</a></div>
 </header>
 
-<main class="doc">
+<main id="content" class="doc">
 
 <section class="toc">
   <strong>Contents</strong>
@@ -188,12 +226,33 @@
     It only changes what you see on screen — <strong>printing and PDF always come out at 100%</strong>.
   </p>
 
+  <h3>Read like a book and write on the pages</h3>
+  <p>
+    Press <strong>📖</strong> in the preview header to lay the document out as pages. On a wide window two pages
+    face each other. Turn them with <strong>‹ ›</strong>, the <kbd>←</kbd> <kbd>→</kbd> keys, a click or a swipe.
+  </p>
+  <p>
+    For a document transcribed from paper, put <code>&lt;div class="page"&gt;p.19&lt;/div&gt;</code> on its own line where
+    each page ends. Each break becomes one page, and content that does not fit is shrunk instead of flowing onto the
+    next page, so it lines up page for page with the original. Click the page indicator to type a page number and
+    jump to it (<code>p.19</code> or <code>19</code>).
+  </p>
+  <p>
+    The tool bar above the pages has a <strong>Pen</strong>, a <strong>Highlighter</strong> and an
+    <strong>Eraser</strong>. Marks are saved per page next to the folder (in <code>.md-business/ink/</code>), and
+    the people sharing the same room see them as you draw. Press <strong>Keep in document</strong> to write the
+    marks into the <code>.md</code> itself: they are appended at the end as an HTML comment, each tied to the
+    paragraph it was drawn on, so they still land in the right place when the pages break differently. The text of
+    the document is not changed, and pressing it again does not duplicate marks.
+  </p>
+
   <h3>Diagrams, charts and tables in the text</h3>
   <p>Put one of these fenced blocks in a document and it is drawn in the preview and the PDF.</p>
   <ul>
     <li><strong><code>```zumen</code></strong> — write what exists and what connects to what, and it becomes an architecture diagram.</li>
     <li><strong><code>```chart</code></strong> — draws a bar, line or pie chart from a TSV file next to the document.</li>
     <li><strong><code>```data</code></strong> — quotes a TSV file next to the document as a table.</li>
+    <li><strong><code>```abc</code></strong> — draws sheet music written in ABC notation (<code>T:</code> is the title, <code>K:</code> the key) as a staff. Only the desktop app draws it.</li>
   </ul>
   <p>
     The numbers stay in the TSV, so fixing the TSV updates the tables and charts in the document. A block
@@ -359,7 +418,7 @@
       <strong>Copy client settings</strong> and paste the JSON from the clipboard into that client's MCP settings.</li>
   </ul>
   <p>The settings look like this.</p>
-  <pre><code>{
+  <pre tabindex="0"><code>{
   "mcpServers": {
     "md-business": {
       "type": "http",
@@ -407,7 +466,7 @@
       <code>validate_document</code> / <code>create_document</code> / <code>update_document</code> / <code>search_documents</code></li>
     <li><strong>Test sheets</strong> — <code>read_tsv</code> / <code>append_tsv_row</code> / <code>update_tsv_row</code></li>
     <li><strong>Git</strong> — <code>git_status</code> / <code>git_diff</code> / <code>git_commit</code> (<code>git push</code> is not offered)</li>
-    <li><strong>Data from elsewhere</strong> — <code>read_data</code> / <code>data_to_table</code> / <code>read_har</code></li>
+    <li><strong>Data from elsewhere</strong> — <code>read_data</code> / <code>data_to_table</code> / <code>read_har</code> / <code>read_pcap</code></li>
     <li><strong>Logs and investigation</strong> — <code>search_lines</code> / <code>read_lines</code> / <code>filter_records</code> /
       <code>aggregate</code> / <code>build_timeline</code> / <code>save_evidence</code> / <code>check_tsv</code></li>
     <li><strong>Web site folders</strong> — <code>declare_web_mode</code> / <code>web_mode_status</code> /
@@ -533,6 +592,7 @@
 
 <footer>
   &copy; meta-taro · MIT License · <a href="https://github.com/meta-taro/md-business">github.com/meta-taro/md-business</a>
+  <p class="site-analytics">This site uses Google Analytics, which sets cookies, to count visits. To opt out, block cookies in your browser or install the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out add-on</a>. <a href="../privacy/#site-analytics">More about analytics and cookies</a></p>
 </footer>
 
 </body>

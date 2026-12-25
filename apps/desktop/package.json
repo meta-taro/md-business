@@ -1,8 +1,8 @@
 {
   "name": "@md-business/desktop",
-  "version": "0.40.0",
+  "version": "0.42.0",
   "private": true,
-  "description": "md-business デスクトップアプリ（Tauri 2 + SvelteKit）— 7 種の業務文書を用途別ビューワーで開き、Markdown を左右 2 画面でライブ編集・PDF 出力する本命プロダクト。",
+  "description": "Business documents your AI agent can actually open. md-business デスクトップアプリ（Tauri 2 + SvelteKit）— 7 種の業務文書を用途別ビューワーで開き、Markdown を左右 2 画面でライブ編集・PDF 出力する本命プロダクト。",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -44,9 +44,11 @@
     "@tauri-apps/plugin-opener": "^2",
     "@tauri-apps/plugin-process": "^2",
     "@tauri-apps/plugin-updater": "^2",
+    "abcjs": "^6.7.3",
     "codemirror": "^6.0.2",
     "dompurify": "^3.4.13",
-    "mermaid": "^11.16.1"
+    "mermaid": "^11.16.1",
+    "yjs": "13.6.33"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.6",

@@ -131,6 +131,7 @@ describe('createServer / MCP 配線', () => {
       'read_document',
       'read_har',
       'read_lines',
+      'read_pcap',
       'read_site_file',
       'read_tsv',
       'save_evidence',
