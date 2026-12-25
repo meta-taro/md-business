@@ -13,7 +13,7 @@ engine: "firestore"
 multiRegion: "nam5"
 authors:
   - name: "山田"
-    role: "PdM"
+    role: "PM"
 collections:
   - path: "users"
     description: "ユーザードキュメント"

@@ -12,7 +12,7 @@ issueDate: "2026-06-17"
 status: "draft"
 authors:
   - name: "山田"
-    role: "PdM"
+    role: "PM"
 ---
 
 # 第1章 概要

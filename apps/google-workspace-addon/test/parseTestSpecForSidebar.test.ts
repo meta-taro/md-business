@@ -9,7 +9,7 @@ const MINIMAL = [
   'title: 検証シート',
   'issueDate: 2026-06-19',
   'authors:',
-  '  - { name: 担当, role: PdM }',
+  '  - { name: 担当, role: PM }',
   'columns:',
   '  - { name: 項目, type: text }',
   '---',
