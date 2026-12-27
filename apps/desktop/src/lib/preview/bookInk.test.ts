@@ -257,3 +257,25 @@ describe('attachBookInk の残す', () => {
     expect(second!.strokes).toEqual([]);
   });
 });
+
+describe('attachBookInk の単語帳へ送る', () => {
+  it('送り先が無ければボタンを出さない', async () => {
+    ink = attachBookInk(document, fits, ['p.1', 'p.2'], { store: memoryStore(), labels: LABELS });
+    await vi.runAllTimersAsync();
+    expect(document.querySelector('.mdb-ink-words')).toBeNull();
+  });
+
+  it('押すと送り先を呼ぶ', async () => {
+    let sent = 0;
+    ink = attachBookInk(document, fits, ['p.1', 'p.2'], {
+      store: memoryStore(),
+      labels: { ...LABELS, words: 'Words' },
+      sendWords: () => {
+        sent += 1;
+      },
+    });
+    await vi.runAllTimersAsync();
+    button('Words').click();
+    expect(sent).toBe(1);
+  });
+});

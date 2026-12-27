@@ -19,6 +19,8 @@
   import { previewZoom } from '$lib/preview/previewZoomState.svelte';
   import { bookMode } from '$lib/preview/bookModeState.svelte';
   import { attachBookReader, type BookReader } from '$lib/preview/bookReader';
+  import type { LemmaMarkLayer } from '$lib/preview/lemmaMarkLayer';
+  import { parseLemmaTable } from '$lib/preview/lemmaTable';
   import type { BookInkOptions } from '$lib/preview/bookInk';
   import {
     frameWidth,
@@ -341,6 +343,8 @@
   let lastBookPage = 0;
 
   function syncBookReader(): void {
+    lemmaLayer?.detach();
+    lemmaLayer = null;
     bookReader?.destroy();
     bookReader = null;
     const doc = viewerFrame?.contentDocument;
@@ -351,6 +355,34 @@
       hint: t('page.bookHint'),
       onPage: (state) => (lastBookPage = state.page),
       ink: bookInkOptions(),
+    });
+    void attachLemmas(doc, bookReader);
+  }
+
+  // 辞典とのつなぎ。フォルダの .md-business/lemmas.json（語 → 見出し語）があれば、本文の語に印を付け、
+  // 押された語を .md-business/lemma-picks.jsonl へ 1 行ずつ足す（辞典側がそこから拾う）。
+  // 表が無いフォルダでは何もしない。印を付ける処理は core を使うので、表があるときだけ読み込む。
+  let lemmaLayer: LemmaMarkLayer | null = null;
+
+  async function attachLemmas(doc: Document, reader: BookReader): Promise<void> {
+    const root = workspace.root;
+    const docRelPath = workspace.activePath;
+    if (root === null || docRelPath === null) return;
+    let table: Record<string, string>;
+    try {
+      const raw = await invoke<string | null>('read_lemmas', { root });
+      if (raw === null) return;
+      table = parseLemmaTable(raw);
+    } catch {
+      return;
+    }
+    if (Object.keys(table).length === 0) return;
+    const { attachLemmaMarks } = await import('$lib/preview/lemmaMarkLayer');
+    // 読み込みを待つ間に文書が組み直されていたら、古い文書へは付けない。
+    if (bookReader !== reader || viewerFrame?.contentDocument !== doc) return;
+    lemmaLayer = attachLemmaMarks(doc.body, table, ({ lemma, word }) => {
+      const line = JSON.stringify({ lemma, word, from: 'mark', doc: docRelPath, at: new Date().toISOString() });
+      void invoke('append_lemma_pick', { root, line }).catch(() => {});
     });
   }
 
@@ -370,6 +402,7 @@
         highlighter: t('page.inkHighlighter'),
         eraser: t('page.inkEraser'),
         keep: t('page.inkKeep'),
+        words: t('page.inkWords'),
       },
       // 残すを押したら、ページの線を段落に結び付けて本文の末尾へ書き足す（.md だけで持ち運べるように）。
       // 書き出しは core を使うので、起動時に載せず押したときに読み込む。
@@ -379,6 +412,20 @@
         if (next === workspace.source) return;
         workspace.setSource(next);
         debouncedSource = next;
+      },
+      // 本文に残した注記の英単語を、語の印を押したときと同じ置き場へ 1 語 1 行で足す（辞典側が拾う）。
+      sendWords: async () => {
+        const { noteWordPicks } = await import('$lib/preview/noteWordPicks');
+        const lines = noteWordPicks(workspace.source, docRelPath, new Date().toISOString());
+        if (lines.length === 0) {
+          workspace.reportError(t('page.inkWordsNone'));
+          return;
+        }
+        try {
+          for (const line of lines) await invoke('append_lemma_pick', { root, line });
+        } catch (e) {
+          workspace.reportError(String(e));
+        }
       },
       // 部屋を選んでいれば、書いている線を同じ部屋・文書の相手へ流し、相手の線を重ねる。
       share: presence
